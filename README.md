@@ -1,5 +1,5 @@
 # OneCity SG | Software factory specification
-**Version 1.0 · 9 December 2026 · Build brief, not a deployed application**
+**Version 1.0 · 9 December 2026 · Specification pack + implementation (not deployed; see IMPLEMENTATION_STATUS.md)**
 
 OneCity SG is an independent demonstration of AI-assisted cross-agency mobility analytics on Singapore public data. It is not an official government service. The objective is to measure discovery and answer correctness with AWS Context, and query latency with Amazon Athena powered by DuckDB, independently and together.
 
@@ -37,3 +37,23 @@ OneCity SG is an independent demonstration of AI-assisted cross-agency mobility 
 Run `python tests/validate_spec.py` to verify the pack's internal references. It does not test the yet-to-be-built application. The factory must implement executable application tests for the acceptance cases.
 
 No AWS account, API credentials, actual dataset snapshot or empirical benchmark results are included. The geographic definition of CBD, time windows, UI choices and benchmark thresholds are explicit proposed demo conventions, not government policy.
+
+## Implementation (factory delivery)
+Current status, blockers and evidence for every requirement are in **[IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md)**.
+Phase 0 results are in **[PREFLIGHT.md](PREFLIGHT.md)**.
+
+| Path | What |
+|---|---|
+| `packages/contracts` | Pydantic mirrors of `contracts/*` (strict request models, typed error codes) |
+| `packages/core` | settings, mode table, immutable RunConfig, DynamoDB/memory store, queues, redaction, shared prompt v1 |
+| `services/api` | FastAPI `/api/v1` (Cognito JWT, ownership, idempotency, quotas, kill switch, SSE, exports, health) |
+| `services/worker` | discovery adapters (Glue+BM25 baseline, AWS Context search/traverse), sqlglot SQL safety, managed Athena adapter with engine verification, bounded Bedrock agent, run executor, compare jobs, fixed-SQL benchmark, labelled `MOCK_` doubles |
+| `pipelines/ingest` | preflight, LTA/data.gov.sg ingest, QA gates, geo mapping, frozen manifest, shared corpus + BM25 index, Context setup |
+| `eval/onecity_eval` | independent references, deterministic scorer, gold factorial / benchmark runners, cost guard, reports |
+| `apps/web` | Next.js static UI (`/analyst`, `/compare`, `/performance`, `/datasets`, `/evaluation`, `/runs/[id]`) + Playwright |
+| `infra/cdk` | CDK TypeScript stack (staging): S3, DynamoDB, SQS, ECS Fargate (API + per-mode workers), ALB, CloudFront, Cognito, Athena workgroups, alarms, budget |
+| `.github/workflows` | `ci.yml` (PR validation), `deploy.yml` (post-merge deploy of the merge commit + live smoke + browser check) |
+| `docs/` | ADRs, runbooks, cost report, known limitations, corpus templates, evidence |
+
+Quick start (local, labelled MOCK fixture mode): `make install && make test && make dev`, then open
+http://127.0.0.1:8765/ (yellow fixture banner; synthetic data; not a benchmark).

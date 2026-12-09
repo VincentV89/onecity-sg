@@ -18,3 +18,5 @@ Factory must add implementation path, test command, evidence URI and actual stat
 | R13 | 02 | T01 T15 | Not implemented |
 | R14 | 04 | T19 | Optional |
 | R15 | 04,10 | T12 T19 | Optional |
+
+Factory status (implementation paths, test commands, evidence links, PASS/FAIL/BLOCKED) is maintained in `IMPLEMENTATION_STATUS.md`; the table above records the initial state.

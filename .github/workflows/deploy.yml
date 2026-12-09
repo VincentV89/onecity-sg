@@ -1,0 +1,99 @@
+# Post-merge deploy to staging (con-post-merge-deploy). Triggers ONLY when a PR into main is closed AND merged,
+# and deploys exactly github.event.pull_request.merge_commit_sha. PR opens/updates, unmerged closures and
+# direct pushes never deploy (there is deliberately no `push` trigger).
+name: deploy-staging
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.event.pull_request.merged == true && github.event.pull_request.base.ref == 'main'
+    runs-on: ubuntu-latest
+    environment: staging
+    env:
+      DEPLOY_SHA: ${{ github.event.pull_request.merge_commit_sha }}
+      AWS_REGION: us-east-1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+      - name: Verify the checked-out tree is the exact merged commit
+        run: test "$(git rev-parse HEAD)" = "$DEPLOY_SHA"
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::879594333699:role/strikezone-github-deploy
+          role-session-name: onecity-deploy-${{ github.run_id }}
+          aws-region: us-east-1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.9"
+      - run: uv sync --frozen --all-groups
+      - name: Build web
+        working-directory: apps/web
+        run: npm ci && npm run build
+      - name: CDK deploy (image built from this commit)
+        working-directory: infra/cdk
+        env:
+          ORIGIN_VERIFY_SECRET: ${{ secrets.ORIGIN_VERIFY_SECRET }}
+          ALARM_EMAIL: ${{ vars.ALARM_EMAIL }}
+        run: |
+          test -n "$ORIGIN_VERIFY_SECRET" || { echo "BLOCKED: secrets.ORIGIN_VERIFY_SECRET is not set"; exit 1; }
+          npm ci
+          npm run build
+          npx cdk deploy -c env=staging -c commitSha="$DEPLOY_SHA" -c originVerifySecret="$ORIGIN_VERIFY_SECRET" \
+            --require-approval never --outputs-file cdk-outputs.json
+          jq -e --arg sha "$DEPLOY_SHA" '."OneCitySg-staging".CommitSha == $sha' cdk-outputs.json
+      - name: Record deployment outputs
+        run: |
+          mkdir -p evidence
+          jq --arg sha "$DEPLOY_SHA" --arg run "${{ github.run_id }}" '. + {deployed_commit: $sha, workflow_run: $run}' \
+            infra/cdk/cdk-outputs.json > evidence/deployment-outputs.json
+          echo "URL=$(jq -r '."OneCitySg-staging".Url' infra/cdk/cdk-outputs.json)" >> "$GITHUB_ENV"
+          echo "CLIENT_ID=$(jq -r '."OneCitySg-staging".UserPoolClientId' infra/cdk/cdk-outputs.json)" >> "$GITHUB_ENV"
+      - name: Wait for the deployed URL to serve this commit
+        run: |
+          for i in $(seq 1 60); do
+            sha=$(curl -fsS "$URL/config.json" | jq -r .commitSha || true)
+            [ "$sha" = "$DEPLOY_SHA" ] && exit 0; sleep 10
+          done
+          echo "deployed URL does not serve $DEPLOY_SHA"; exit 1
+      - name: Live smoke tests (real AWS; BLOCKED items are reported, not hidden)
+        env:
+          ONECITY_LIVE: "1"
+          ONECITY_API_URL: ${{ env.URL }}
+          ONECITY_RELEASE_ID: ${{ vars.ONECITY_RELEASE_ID }}
+          ONECITY_CONTEXT_ID: ${{ vars.ONECITY_CONTEXT_ID }}
+          ONECITY_COGNITO_CLIENT_ID: ${{ env.CLIENT_ID }}
+          ONECITY_EVAL_USER: ${{ secrets.E2E_USER }}
+          ONECITY_EVAL_PASSWORD: ${{ secrets.E2E_PASSWORD }}
+          ONECITY_EVIDENCE_DIR: evidence/live
+          GITHUB_SHA: ${{ env.DEPLOY_SHA }}
+        run: uv run pytest -m live tests/live -o addopts="" --junitxml=evidence/live-smoke.xml
+      - name: Browser verification of the deployed URL
+        working-directory: apps/web
+        env:
+          PLAYWRIGHT_BASE_URL: ${{ env.URL }}
+          E2E_USER: ${{ secrets.E2E_USER }}
+          E2E_PASSWORD: ${{ secrets.E2E_PASSWORD }}
+        run: |
+          npx playwright install --with-deps chromium
+          npx playwright test --project=desktop tests/deployed.spec.ts tests/toggles.spec.ts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: deploy-evidence-${{ env.DEPLOY_SHA }}
+          path: |
+            evidence/
+            apps/web/playwright-report/
+            apps/web/test-results/

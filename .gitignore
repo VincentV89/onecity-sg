@@ -1,0 +1,45 @@
+# Harness-owned
+.aidlc/
+.claude/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+coverage.xml
+htmlcov/
+*.egg-info/
+
+# Node / web / cdk
+node_modules/
+apps/web/.next/
+apps/web/out/
+apps/web/test-results/
+apps/web/playwright-report/
+infra/cdk/cdk.out/
+infra/cdk/*.js
+infra/cdk/*.d.ts
+!infra/cdk/jest.config.js
+infra/cdk/bin/*.js
+infra/cdk/lib/*.js
+infra/cdk/test/*.js
+*.tsbuildinfo
+
+# Data never committed (lives in S3)
+data/
+*.parquet
+*.zip
+/raw/
+/releases/
+
+# Local env / secrets
+.env
+.env.*
+!.env.example
+infra/cdk/dist/
+infra/cdk/cdk-outputs.json
+evidence/
