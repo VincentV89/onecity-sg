@@ -1,0 +1,7 @@
+{
+ "status": "BLOCKED",
+ "missing_env": [
+  "ONECITY_API_URL",
+  "ONECITY_RELEASE_ID"
+ ]
+}

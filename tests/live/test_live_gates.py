@@ -37,10 +37,15 @@ def write(name: str, data) -> None:
 
 
 @pytest.fixture(scope="module")
-def api():
+def base_url():
     if MISSING:
         write("BLOCKED.json", {"status": "BLOCKED", "missing_env": MISSING})
         pytest.skip(f"BLOCKED: missing {MISSING}")
+    return os.environ["ONECITY_API_URL"].rstrip("/")
+
+
+@pytest.fixture(scope="module")
+def api(base_url):
     from onecity_eval.runner import ApiClient, cognito_token
 
     token = os.environ.get("ONECITY_TOKEN") or cognito_token(
@@ -59,10 +64,10 @@ def release(api):
     return rel
 
 
-def test_health_dependencies(api):
+def test_health_dependencies(base_url):
     import httpx
 
-    h = httpx.get(os.environ["ONECITY_API_URL"].rstrip("/") + "/api/v1/health", timeout=30).json()
+    h = httpx.get(base_url + "/api/v1/health", timeout=30).json()
     write("health.json", h)
     assert h["fixture_mode"] is False
     assert (
@@ -71,10 +76,10 @@ def test_health_dependencies(api):
     )
 
 
-def test_unauthenticated_denied():
+def test_unauthenticated_denied(base_url):
     import httpx
 
-    r = httpx.get(os.environ["ONECITY_API_URL"].rstrip("/") + "/api/v1/releases", timeout=30)
+    r = httpx.get(base_url + "/api/v1/releases", timeout=30)
     assert r.status_code == 401
 
 

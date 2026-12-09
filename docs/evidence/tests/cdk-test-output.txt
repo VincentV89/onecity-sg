@@ -1,0 +1,14 @@
+✔ only documented resource types (AWS::* or CDK custom resources) (1.852261ms)
+✔ two dedicated workgroups with the documented engine values (11.57389ms)
+✔ mode worker roles: workgroup and Context isolation (8.895384ms)
+✔ app roles cannot read the evaluator bucket (0.891833ms)
+✔ cognito self sign-up disabled; ALB rejects requests without the origin header (6.795313ms)
+✔ buckets block public access and enforce TLS; budget + alarms present (0.81144ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2979.908389

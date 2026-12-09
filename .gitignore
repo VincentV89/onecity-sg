@@ -42,4 +42,5 @@ data/
 !.env.example
 infra/cdk/dist/
 infra/cdk/cdk-outputs.json
-evidence/
+# CI-run scratch evidence at the repo root (uploaded as workflow artifacts). docs/evidence/ IS committed.
+/evidence/

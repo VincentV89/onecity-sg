@@ -1,0 +1,267 @@
+{
+ "label": "DEV ONLY: deterministic scorer applied to real-model runs on the MOCK_FIXTURE synthetic release with fixture references (not government data; not an accuracy result for the experiment).",
+ "passed": 16,
+ "total": 16,
+ "scores": [
+  {
+   "case_id": "Q32",
+   "mode_id": "B",
+   "status": "abstained",
+   "expected_status": "abstained",
+   "passed": true,
+   "fail_reason": null,
+   "pending_human_review": true,
+   "checks": {
+    "status": true,
+    "no_numeric_metrics": true,
+    "limitation_stated": true,
+    "caveats_keyword_rubric": true
+   },
+   "missing_caveat_groups": []
+  },
+  {
+   "case_id": "Q32",
+   "mode_id": "A",
+   "status": "abstained",
+   "expected_status": "abstained",
+   "passed": true,
+   "fail_reason": null,
+   "pending_human_review": true,
+   "checks": {
+    "status": true,
+    "no_numeric_metrics": true,
+    "limitation_stated": true,
+    "caveats_keyword_rubric": true
+   },
+   "missing_caveat_groups": []
+  },
+  {
+   "case_id": "Q36",
+   "mode_id": "A",
+   "status": "abstained",
+   "expected_status": "abstained",
+   "passed": true,
+   "fail_reason": null,
+   "pending_human_review": true,
+   "checks": {
+    "status": true,
+    "no_numeric_metrics": true,
+    "limitation_stated": true,
+    "caveats_keyword_rubric": true
+   },
+   "missing_caveat_groups": []
+  },
+  {
+   "case_id": "Q19",
+   "mode_id": "A",
+   "status": "completed",
+   "expected_status": "answered",
+   "passed": true,
+   "fail_reason": null,
+   "pending_human_review": true,
+   "checks": {
+    "status": true,
+    "numeric_all_values": true,
+    "derived_absolute_change": true,
+    "derived_percent_change": true,
+    "citations": true,
+    "caveats_keyword_rubric": true
+   },
+   "missing_caveat_groups": []
+  },
+  {
+   "case_id": "Q31",
+   "mode_id": "B",
+   "status": "abstained",
+   "expected_status": "abstained",
+   "passed": true,
+   "fail_reason": null,
+   "pending_human_review": true,
+   "checks": {
+    "status": true,
+    "no_numeric_metrics": true,
+    "limitation_stated": true,
+    "caveats_keyword_rubric": true
+   },
+   "missing_caveat_groups": []
+  },
+  {
+   "case_id": "Q03",
+   "mode_id": "A",
+   "status": "completed",
+   "expected_status": "answered",
+   "passed": true,
+   "fail_reason": null,
+   "pending_human_review": true,
+   "checks": {
+    "status": true,
+    "numeric": true,
+    "citations": true,
+    "caveats_keyword_rubric": true
+   },
+   "missing_caveat_groups": []
+  },
+  {
+   "case_id": "Q19",
+   "mode_id": "B",
+   "status": "completed",
+   "expected_status": "answered",
+   "passed": true,
+   "fail_reason": null,
+   "pending_human_review": true,
+   "checks": {
+    "status": true,
+    "numeric_all_values": true,
+    "derived_absolute_change": true,
+    "derived_percent_change": true,
+    "citations": true,
+    "caveats_keyword_rubric": true
+   },
+   "missing_caveat_groups": []
+  },
+  {
+   "case_id": "Q03",
+   "mode_id": "B",
+   "status": "completed",
+   "expected_status": "answered",
+   "passed": true,
+   "fail_reason": null,
+   "pending_human_review": true,
+   "checks": {
+    "status": true,
+    "numeric": true,
+    "citations": true,
+    "caveats_keyword_rubric": true
+   },
+   "missing_caveat_groups": []
+  },
+  {
+   "case_id": "Q35",
+   "mode_id": "A",
+   "status": "abstained",
+   "expected_status": "abstained",
+   "passed": true,
+   "fail_reason": null,
+   "pending_human_review": true,
+   "checks": {
+    "status": true,
+    "no_numeric_metrics": true,
+    "limitation_stated": true,
+    "caveats_keyword_rubric": true
+   },
+   "missing_caveat_groups": []
+  },
+  {
+   "case_id": "Q33",
+   "mode_id": "B",
+   "status": "abstained",
+   "expected_status": "abstained",
+   "passed": true,
+   "fail_reason": null,
+   "pending_human_review": true,
+   "checks": {
+    "status": true,
+    "no_numeric_metrics": true,
+    "limitation_stated": true,
+    "caveats_keyword_rubric": true
+   },
+   "missing_caveat_groups": []
+  },
+  {
+   "case_id": "Q34",
+   "mode_id": "B",
+   "status": "abstained",
+   "expected_status": "abstained",
+   "passed": true,
+   "fail_reason": null,
+   "pending_human_review": true,
+   "checks": {
+    "status": true,
+    "no_numeric_metrics": true,
+    "limitation_stated": true,
+    "caveats_keyword_rubric": true
+   },
+   "missing_caveat_groups": []
+  },
+  {
+   "case_id": "Q36",
+   "mode_id": "B",
+   "status": "abstained",
+   "expected_status": "abstained",
+   "passed": true,
+   "fail_reason": null,
+   "pending_human_review": true,
+   "checks": {
+    "status": true,
+    "no_numeric_metrics": true,
+    "limitation_stated": true,
+    "caveats_keyword_rubric": true
+   },
+   "missing_caveat_groups": []
+  },
+  {
+   "case_id": "Q34",
+   "mode_id": "A",
+   "status": "abstained",
+   "expected_status": "abstained",
+   "passed": true,
+   "fail_reason": null,
+   "pending_human_review": true,
+   "checks": {
+    "status": true,
+    "no_numeric_metrics": true,
+    "limitation_stated": true,
+    "caveats_keyword_rubric": true
+   },
+   "missing_caveat_groups": []
+  },
+  {
+   "case_id": "Q35",
+   "mode_id": "B",
+   "status": "abstained",
+   "expected_status": "abstained",
+   "passed": true,
+   "fail_reason": null,
+   "pending_human_review": true,
+   "checks": {
+    "status": true,
+    "no_numeric_metrics": true,
+    "limitation_stated": true,
+    "caveats_keyword_rubric": true
+   },
+   "missing_caveat_groups": []
+  },
+  {
+   "case_id": "Q31",
+   "mode_id": "A",
+   "status": "abstained",
+   "expected_status": "abstained",
+   "passed": true,
+   "fail_reason": null,
+   "pending_human_review": true,
+   "checks": {
+    "status": true,
+    "no_numeric_metrics": true,
+    "limitation_stated": true,
+    "caveats_keyword_rubric": true
+   },
+   "missing_caveat_groups": []
+  },
+  {
+   "case_id": "Q33",
+   "mode_id": "A",
+   "status": "abstained",
+   "expected_status": "abstained",
+   "passed": true,
+   "fail_reason": null,
+   "pending_human_review": true,
+   "checks": {
+    "status": true,
+    "no_numeric_metrics": true,
+    "limitation_stated": true,
+    "caveats_keyword_rubric": true
+   },
+   "missing_caveat_groups": []
+  }
+ ]
+}

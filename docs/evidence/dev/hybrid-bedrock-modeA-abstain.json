@@ -1,0 +1,246 @@
+{
+ "label": "DEV HYBRID SMOKE: real Bedrock model, MOCK_ Athena/Context/Glue on MOCK_FIXTURE synthetic data. Not a live gate.",
+ "question": "How many unique individuals took a train in 2026-10?",
+ "run": {
+  "run_id": "68e29e3f335143abab094bac12ab1d66",
+  "status": "abstained",
+  "config": {
+   "context_enabled": false,
+   "duckdb_enabled": false,
+   "mode_id": "A",
+   "engine": "Athena engine version 3",
+   "workgroup": "onecity-v3-test",
+   "release_id": "mockfixture-202609-202610-60cdbd5c",
+   "model_id": "us.anthropic.claude-opus-5-5",
+   "prompt_hash": "93a9afb76a6efe85dd0290befadc9ca9b154e92697a28f03abed6a1bdd08b3de",
+   "dataset_hash": "5803dfe4ee4cce32ce31d9f83be4d89bca565238ebf39b0b4281d7c2cf612884",
+   "discovery_digest": "4a49e629a49df6d9a4f00f60d73f0346e2f1e4f73634c8bd4bb568da25f908d5",
+   "discovery": "glue_bm25",
+   "prompt_version": "v1",
+   "model_settings": {
+    "maxTokens": 2000,
+    "seed": null,
+    "temperature": null
+   },
+   "budgets": {
+    "discovery_calls": 4,
+    "evidence_chunks": 8,
+    "evidence_tokens": 6000,
+    "max_rows": 1000,
+    "max_sql_calls": 5,
+    "query_seconds": 90,
+    "repairs_per_query": 1,
+    "run_seconds": 180
+   },
+   "baseline_index_digest": "4a49e629a49df6d9a4f00f60d73f0346e2f1e4f73634c8bd4bb568da25f908d5",
+   "context_id": null,
+   "context_manifest_digest": "d4ebb4ec6e0c6447cb0f6617d6e43cc2d0b58e41b22ee555a35594e52542b677",
+   "corpus_digest": "d4ebb4ec6e0c6447cb0f6617d6e43cc2d0b58e41b22ee555a35594e52542b677",
+   "requested_at": "2026-12-09T07:52:40.761Z",
+   "execution_kind": "interactive",
+   "common_settings_hash": "51ee02c957b7238c3766fcfdcff5753b2bf86fe9b9e264a4a666e65318916de4",
+   "run_config_hash": "88752b5c6dd6081332e39a9062e291fbcbedc037917362d00be3efff2a903789"
+  },
+  "queries": [],
+  "answer": {
+   "status": "abstained",
+   "summary": "I can't answer this from the data. The release only holds monthly totals of train journeys and tap counts. There are no person-level or card-level records, so a passenger who rode many times can't be told apart from many different passengers. That means the number of unique people who took a train in 2026-10 can't be measured.",
+   "metrics": [],
+   "table": null,
+   "chart": null,
+   "citations": [
+    {
+     "source_id": "doc-05-coverage-and-limitations#c000",
+     "uri": "docs://mockfixture-202609-202610-60cdbd5c/docs/05-coverage-and-limitations.md",
+     "title": "Coverage and limitations",
+     "query_id": null
+    },
+    {
+     "source_id": "doc-01-dataset-registry#c000",
+     "uri": "docs://mockfixture-202609-202610-60cdbd5c/docs/01-dataset-registry.md",
+     "title": "Dataset registry",
+     "query_id": null
+    }
+   ],
+   "assumptions": [
+    "'Unique individuals' means distinct people, not trips or taps."
+   ],
+   "limitations": [
+    "The release documentation says the data are monthly totals by day type (weekday or weekend/holiday) and hour, with no person-level detail. It states that questions about unique individuals can't be answered.",
+    "fact_od.total_trips counts journeys between stations, and fact_node tap_in/tap_out count station entries and exits. Neither identifies people, and adding tap-ins and tap-outs together does not estimate unique trips."
+   ],
+   "discovered_table_ids": [
+    "fact_od",
+    "fact_node",
+    "dim_node",
+    "dim_calendar"
+   ],
+   "query_ids": [],
+   "suggested_alternative": "Measure total train journeys in 2026-10 instead, as SUM(total_trips) from fact_od WHERE mode='TRAIN' AND year_month=:M1. Another option is total train tap-ins, as SUM(tap_in) from fact_node for the same filter. Both count trips or taps, not people."
+  },
+  "accuracy": null,
+  "end_to_end_ms": 8888.0,
+  "error": null,
+  "question": "How many unique individuals took a train in 2026-10?",
+  "gold_id": null,
+  "job_id": null,
+  "created_at": "2026-12-09T07:52:40.762Z",
+  "completed_at": "2026-12-09T07:52:49.650Z",
+  "accuracy_status": "not_evaluated",
+  "discovery": {
+   "adapter": "glue_bm25",
+   "calls": [
+    {
+     "call": "discover",
+     "query": "train station tap in tap out volume unique commuters",
+     "index_version": "bm25-v1(k1=1.2,b=0.75,chunk=600,overlap=80)",
+     "returned": [
+      "glue:onecity_mockfixture_202609_202610_60cdbd5c.fact_node",
+      "glue:onecity_mockfixture_202609_202610_60cdbd5c.dim_station_alias",
+      "doc-01-dataset-registry#c000",
+      "doc-02-column-dictionary#c000",
+      "doc-07-generic-examples#c000",
+      "doc-05-coverage-and-limitations#c000",
+      "doc-01-dataset-registry#c001",
+      "doc-08-source-urls#c000"
+     ],
+     "tokens": 2432
+    }
+   ],
+   "budget": {
+    "calls_used": 1,
+    "records_returned": 8,
+    "tokens_returned": 2432
+   },
+   "evidence": [
+    {
+     "source_id": "glue:onecity_mockfixture_202609_202610_60cdbd5c.fact_node",
+     "uri": "glue://onecity_mockfixture_202609_202610_60cdbd5c/fact_node",
+     "title": "Glue schema fact_node",
+     "kind": "schema",
+     "excerpt": "Glue table onecity_mockfixture_202609_202610_60cdbd5c.fact_node columns: day_type string, hour_sgt int, mode string, node_code string, tap_in bigint, tap_out bigint, year_month string. Matched columns: tap_out",
+     "table_ids": [
+      "fact_node"
+     ],
+     "relationship_hints": [],
+     "observed_graph_ids": null
+    },
+    {
+     "source_id": "glue:onecity_mockfixture_202609_202610_60cdbd5c.dim_station_alias",
+     "uri": "glue://onecity_mockfixture_202609_202610_60cdbd5c/dim_station_alias",
+     "title": "Glue schema dim_station_alias",
+     "kind": "schema",
+     "excerpt": "Glue table onecity_mockfixture_202609_202610_60cdbd5c.dim_station_alias columns: alias string, node_code string, source string",
+     "table_ids": [
+      "dim_station_alias"
+     ],
+     "relationship_hints": [],
+     "observed_graph_ids": null
+    },
+    {
+     "source_id": "doc-01-dataset-registry#c000",
+     "uri": "docs://mockfixture-202609-202610-60cdbd5c/docs/01-dataset-registry.md",
+     "title": "Dataset registry \u2014 OneCity SG release mockfixture-202609-202610-60cdbd5c",
+     "kind": "document",
+     "excerpt": "# Dataset registry \u2014 OneCity SG release mockfixture-202609-202610-60cdbd5c OneCity SG is an independent technology showcase. It is not an official government service and implies no agency endorsement. All tables below live in the frozen Glue database `onecity_mockfixture_202609_202610_60cdbd5c` (catalog `AwsDataCatalog`). Release `mockfixture-202609-202610-60cdbd5c` covers the complete common months 2026-09, 2026-10 (latest complete common month M1 = 2026-10, previous complete common month M0 = 2026-09). Dataset hash: `5803dfe4ee4cce32ce31d9f83be4d89bca565238ebf39b0b4281d7c2cf612884`. ## Fact ",
+     "table_ids": [
+      "fact_od",
+      "fact_node",
+      "dim_node",
+      "dim_area",
+      "dim_calendar"
+     ],
+     "relationship_hints": [],
+     "observed_graph_ids": null
+    },
+    {
+     "source_id": "doc-02-column-dictionary#c000",
+     "uri": "docs://mockfixture-202609-202610-60cdbd5c/docs/02-column-dictionary.md",
+     "title": "Column dictionary \u2014 release mockfixture-202609-202610-60cdbd5c",
+     "kind": "document",
+     "excerpt": "# Column dictionary \u2014 release mockfixture-202609-202610-60cdbd5c | Table | Column | Type | Meaning | |---|---|---|---| | fact_od | year_month | varchar | Month of the aggregate in `YYYY-MM` (partition key). | | fact_od | day_type | varchar | Published LTA day bucket: `WEEKDAY` or `WEEKENDS/HOLIDAY`. | | fact_od | hour_sgt | int | Hour of day in Singapore time (SGT), 0\u201323; hour 7 means 07:00\u201307:59. | | fact_od | mode | varchar | `BUS` or `TRAIN`. | | fact_od | origin_code | varchar | Origin bus stop code (leading zeros preserved) or train station code. | | fact_od | destination_code | varchar |",
+     "table_ids": [
+      "fact_od",
+      "fact_node",
+      "dim_node",
+      "dim_area",
+      "dim_calendar"
+     ],
+     "relationship_hints": [],
+     "observed_graph_ids": null
+    },
+    {
+     "source_id": "doc-07-generic-examples#c000",
+     "uri": "docs://mockfixture-202609-202610-60cdbd5c/docs/07-generic-examples.md",
+     "title": "Generic query patterns \u2014 release mockfixture-202609-202610-60cdbd5c",
+     "kind": "document",
+     "excerpt": "# Generic query patterns \u2014 release mockfixture-202609-202610-60cdbd5c These generic patterns illustrate table usage. They are not evaluation questions. Count the distinct node codes that appear in the node fact table for each mode in one month: ```sql SELECT mode, COUNT(DISTINCT node_code) AS nodes FROM fact_node WHERE year_month = :M1 GROUP BY mode ORDER BY mode ``` Inspect geographic mapping status of nodes by mode: ```sql SELECT mode, mapping_status, COUNT(*) AS nodes FROM dim_node GROUP BY mode, mapping_status ORDER BY mode, mapping_status ``` Role-playing joins from the origin-destination",
+     "table_ids": [
+      "fact_od",
+      "fact_node",
+      "dim_node"
+     ],
+     "relationship_hints": [],
+     "observed_graph_ids": null
+    },
+    {
+     "source_id": "doc-05-coverage-and-limitations#c000",
+     "uri": "docs://mockfixture-202609-202610-60cdbd5c/docs/05-coverage-and-limitations.md",
+     "title": "Coverage and limitations \u2014 release mockfixture-202609-202610-60cdbd5c",
+     "kind": "document",
+     "excerpt": "# Coverage and limitations \u2014 release mockfixture-202609-202610-60cdbd5c Months in this release: 2026-09, 2026-10. Only complete common months available for all four passenger volume feeds were frozen. Months are chosen from actual availability, never inferred from today's date. ## Geographic mapping coverage (trip-weighted) | Mode | Month | Trip-weighted both-ends mapped | Origin mapped | Destination mapped | Gate (>=98%) | |---|---|---|---|---|---| | BUS | 2026-09 | 80.32% | 80.32% | 80.32% | FAIL | | BUS | 2026-10 | 79.65% | 79.65% | 79.65% | FAIL | | TRAIN | 2026-09 | 78.19% | 78.19% | 78.1",
+     "table_ids": [],
+     "relationship_hints": [],
+     "observed_graph_ids": null
+    },
+    {
+     "source_id": "doc-01-dataset-registry#c001",
+     "uri": "docs://mockfixture-202609-202610-60cdbd5c/docs/01-dataset-registry.md",
+     "title": "Dataset registry \u2014 OneCity SG release mockfixture-202609-202610-60cdbd5c",
+     "kind": "document",
+     "excerpt": "`area_name` (as labelled in the source, for example `DOWNTOWN CORE`), `region_name`, `boundary_version` (`URA-MP2019`). This boundary is used consistently; it is not claimed to be the current statutory planning boundary. ### dim_calendar \u2014 day counts per month and published day type One row per year_month and day_type with `day_count` from a verified public-holiday calendar (`calendar_version`). Use only when a per-day average is explicitly requested and the calendar is marked verified in the coverage document. ### dim_station_alias \u2014 station name aliases Maps alternative station names or lega",
+     "table_ids": [
+      "dim_calendar",
+      "dim_station_alias"
+     ],
+     "relationship_hints": [],
+     "observed_graph_ids": null
+    },
+    {
+     "source_id": "doc-08-source-urls#c000",
+     "uri": "docs://mockfixture-202609-202610-60cdbd5c/docs/08-source-urls.md",
+     "title": "Sources and licences \u2014 release mockfixture-202609-202610-60cdbd5c",
+     "kind": "document",
+     "excerpt": "# Sources and licences \u2014 release mockfixture-202609-202610-60cdbd5c | Source | URL | Used for | |---|---|---| | LTA DataMall dynamic datasets (Passenger Volume by OD Bus Stops, OD Train Stations, Bus Stops, Train Stations) | https://datamall.lta.gov.sg/content/datamall/en/dynamic-data.html | fact_od, fact_node | | LTA DataMall BusStops API | https://datamall2.mytransport.sg/ltaodataservice/BusStops | dim_node (bus) | | LTA DataMall static data (Train Station Codes and Chinese Names) | https://datamall.lta.gov.sg/content/datamall/en/static-data.html | dim_node (train) | | URA Master Plan 2019 P",
+     "table_ids": [
+      "fact_od",
+      "fact_node",
+      "dim_node",
+      "dim_area"
+     ],
+     "relationship_hints": [],
+     "observed_graph_ids": null
+    }
+   ],
+   "schema_source": "glue"
+  },
+  "path_counters": {
+   "bm25.search": 1,
+   "glue.GetTables": 1,
+   "glue.metadata_lookup": 1
+  },
+  "timeline": {
+   "worker_ms": 8887.1,
+   "worker_id": "worker-9a6e3d7e",
+   "attempt": 1,
+   "llm_usage": {
+    "inputTokens": 9888,
+    "outputTokens": 919,
+    "calls": 2
+   },
+   "queue_wait_ms": null
+  },
+  "fixture_mode": true
+ },
+ "events": "id: 1\nevent: accepted\ndata: {\"run_id\": \"68e29e3f335143abab094bac12ab1d66\", \"sequence\": 1, \"timestamp\": \"2026-12-09T07:52:40.762Z\", \"type\": \"accepted\", \"payload\": {\"mode_id\": \"A\", \"context_enabled\": false, \"duckdb_enabled\": false, \"release_id\": \"mockfixture-202609-202610-60cdbd5c\"}}\n\nid: 2\nevent: queued\ndata: {\"run_id\": \"68e29e3f335143abab094bac12ab1d66\", \"sequence\": 2, \"timestamp\": \"2026-12-09T07:52:40.762Z\", \"type\": \"queued\", \"payload\": {\"queue\": \"A\"}}\n\nid: 3\nevent: discovery_started\ndata: {\"run_id\": \"68e29e3f335143abab094bac12ab1d66\", \"sequence\": 3, \"timestamp\": \"2026-12-09T07:52:42.534Z\", \"type\": \"discovery_started\", \"payload\": {\"adapter\": \"glue_bm25\", \"call\": 1, \"query\": \"train station tap in tap out volume unique commuters\"}}\n\nid: 4\nevent: discovery_result\ndata: {\"run_id\": \"68e29e3f335143abab094bac12ab1d66\", \"sequence\": 4, \"timestamp\": \"2026-12-09T07:52:42.536Z\", \"type\": \"discovery_result\", \"payload\": {\"adapter\": \"glue_bm25\", \"call\": 1, \"records\": 8, \"source_ids\": [\"glue:onecity_mockfixture_202609_202610_60cdbd5c.fact_node\", \"glue:onecity_mockfixture_202609_202610_60cdbd5c.dim_station_alias\", \"doc-01-dataset-registry#c000\", \"doc-02-column-dictionary#c000\", \"doc-07-generic-examples#c000\", \"doc-05-coverage-and-limitations#c000\", \"doc-01-dataset-registry#c001\", \"doc-08-source-urls#c000\"], \"table_ids\": [\"dim_area\", \"dim_calendar\", \"dim_node\", \"dim_station_alias\", \"fact_node\", \"fact_od\"], \"tokens\": 2432, \"observed_edges\": 0, \"sources\": [{\"source_id\": \"glue:onecity_mockfixture_202609_202610_60cdbd5c.fact_node\", \"uri\": \"glue://onecity_mockfixture_202609_202610_60cdbd5c/fact_node\", \"title\": \"Glue schema fact_node\", \"kind\": \"schema\", \"excerpt\": \"Glue table onecity_mockfixture_202609_202610_60cdbd5c.fact_node columns: day_type string, hour_sgt int, mode string, node_code string, tap_in bigint, tap_out bigint, year_month string. Matched columns: tap_out\"}, {\"source_id\": \"glue:onecity_mockfixture_202609_202610_60cdbd5c.dim_station_alias\", \"uri\": \"glue://onecity_mockfixture_202609_202610_60cdbd5c/dim_station_alias\", \"title\": \"Glue schema dim_station_alias\", \"kind\": \"schema\", \"excerpt\": \"Glue table onecity_mockfixture_202609_202610_60cdbd5c.dim_station_alias columns: alias string, node_code string, source string\"}, {\"source_id\": \"doc-01-dataset-registry#c000\", \"uri\": \"docs://mockfixture-202609-202610-60cdbd5c/docs/01-dataset-registry.md\", \"title\": \"Dataset registry \\u2014 OneCity SG release mockfixture-202609-202610-60cdbd5c\", \"kind\": \"document\", \"excerpt\": \"# Dataset registry \\u2014 OneCity SG release mockfixture-202609-202610-60cdbd5c OneCity SG is an independent technology showcase. It is not an official government service and implies no agency endorsement. All tables below live in the frozen Glue database `onecity_mockfixture_202609_202610_60cdbd5c` (catalog `AwsDataCatalog`). Release `mockfixture-202609-202610-60cdbd5c` covers the complete common mont\"}, {\"source_id\": \"doc-02-column-dictionary#c000\", \"uri\": \"docs://mockfixture-202609-202610-60cdbd5c/docs/02-column-dictionary.md\", \"title\": \"Column dictionary \\u2014 release mockfixture-202609-202610-60cdbd5c\", \"kind\": \"document\", \"excerpt\": \"# Column dictionary \\u2014 release mockfixture-202609-202610-60cdbd5c | Table | Column | Type | Meaning | |---|---|---|---| | fact_od | year_month | varchar | Month of the aggregate in `YYYY-MM` (partition key). | | fact_od | day_type | varchar | Published LTA day bucket: `WEEKDAY` or `WEEKENDS/HOLIDAY`. | | fact_od | hour_sgt | int | Hour of day in Singapore time (SGT), 0\\u201323; hour 7 means 07:00\\u201307:59.\"}, {\"source_id\": \"doc-07-generic-examples#c000\", \"uri\": \"docs://mockfixture-202609-202610-60cdbd5c/docs/07-generic-examples.md\", \"title\": \"Generic query patterns \\u2014 release mockfixture-202609-202610-60cdbd5c\", \"kind\": \"document\", \"excerpt\": \"# Generic query patterns \\u2014 release mockfixture-202609-202610-60cdbd5c These generic patterns illustrate table usage. They are not evaluation questions. Count the distinct node codes that appear in the node fact table for each mode in one month: ```sql SELECT mode, COUNT(DISTINCT node_code) AS nodes FROM fact_node WHERE year_month = :M1 GROUP BY mode ORDER BY mode ``` Inspect geographic mapping sta\"}, {\"source_id\": \"doc-05-coverage-and-limitations#c000\", \"uri\": \"docs://mockfixture-202609-202610-60cdbd5c/docs/05-coverage-and-limitations.md\", \"title\": \"Coverage and limitations \\u2014 release mockfixture-202609-202610-60cdbd5c\", \"kind\": \"document\", \"excerpt\": \"# Coverage and limitations \\u2014 release mockfixture-202609-202610-60cdbd5c Months in this release: 2026-09, 2026-10. Only complete common months available for all four passenger volume feeds were frozen. Months are chosen from actual availability, never inferred from today's date. ## Geographic mapping coverage (trip-weighted) | Mode | Month | Trip-weighted both-ends mapped | Origin mapped | Destinat\"}, {\"source_id\": \"doc-01-dataset-registry#c001\", \"uri\": \"docs://mockfixture-202609-202610-60cdbd5c/docs/01-dataset-registry.md\", \"title\": \"Dataset registry \\u2014 OneCity SG release mockfixture-202609-202610-60cdbd5c\", \"kind\": \"document\", \"excerpt\": \"`area_name` (as labelled in the source, for example `DOWNTOWN CORE`), `region_name`, `boundary_version` (`URA-MP2019`). This boundary is used consistently; it is not claimed to be the current statutory planning boundary. ### dim_calendar \\u2014 day counts per month and published day type One row per year_month and day_type with `day_count` from a verified public-holiday calendar (`calendar_version`). U\"}, {\"source_id\": \"doc-08-source-urls#c000\", \"uri\": \"docs://mockfixture-202609-202610-60cdbd5c/docs/08-source-urls.md\", \"title\": \"Sources and licences \\u2014 release mockfixture-202609-202610-60cdbd5c\", \"kind\": \"document\", \"excerpt\": \"# Sources and licences \\u2014 release mockfixture-202609-202610-60cdbd5c | Source | URL | Used for | |---|---|---| | LTA DataMall dynamic datasets (Passenger Volume by OD Bus Stops, OD Train Stations, Bus Stops, Train Stations) | https://datamall.lta.gov.sg/content/datamall/en/dynamic-data.html | fact_od, fact_node | | LTA DataMall BusStops API | https://datamall2.mytransport.sg/ltaodataservice/BusStop\"}]}}\n\nid: 5\nevent: synthesis_started\ndata: {\"run_id\": \"68e29e3f335143abab094bac12ab1d66\", \"sequence\": 5, \"timestamp\": \"2026-12-09T07:52:49.647Z\", \"type\": \"synthesis_started\", \"payload\": {\"attempt\": 1}}\n\nid: 6\nevent: abstained\ndata: {\"run_id\": \"68e29e3f335143abab094bac12ab1d66\", \"sequence\": 6, \"timestamp\": \"2026-12-09T07:52:49.651Z\", \"type\": \"abstained\", \"payload\": {\"status\": \"abstained\", \"answer_status\": \"abstained\"}}\n\n"
+}

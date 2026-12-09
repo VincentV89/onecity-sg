@@ -1,0 +1,1 @@
+PASS: four modes, strict boolean schema, internal API refs, 36 gold cases, 7 workloads, required files. Structural only.

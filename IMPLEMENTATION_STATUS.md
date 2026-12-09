@@ -1,6 +1,6 @@
 # IMPLEMENTATION_STATUS — OneCity SG
 
-**As of:** 2026-12-09 (factory code-generation stage).
+**As of:** 2026-12-09 (factory build-and-test stage; the code-generation baseline was re-verified).
 **Commit:** built on base `13625b9` (spec pack). The implementation commit SHA is assigned when the engine
 commits this working tree. CI and deploy evidence will cite that SHA (`deploy.yml` records `merge_commit_sha`
 in `deployment-outputs.json`).
@@ -23,6 +23,20 @@ in [PREFLIGHT.md](PREFLIGHT.md) and [docs/evidence/preflight.json](docs/evidence
 and the `staging` environment, and set the GitHub `staging` secrets and variables listed in
 [docs/runbooks/operations.md](docs/runbooks/operations.md). The merged-PR deploy job then runs the live gates
 automatically.
+
+## Build-and-test re-verification (2026-12-09)
+Full log: [build-and-test-2026-12-09.md](docs/evidence/tests/build-and-test-2026-12-09.md).
+- ruff lint/format, spec check, contract freshness: PASS
+- pytest: 184 passed, 1 skipped, 87.85% coverage
+- pip-audit and npm audit: clean
+- web lint, typecheck and build: PASS
+- Playwright: 24 passed, 1 skipped (deployed-only)
+- CDK: 6/6 tests pass; synth produces 136 resources
+- Live gates with `ONECITY_LIVE=1`: 9/9 BLOCKED with the exact missing prerequisite ([live-gates-BLOCKED.json](docs/evidence/live-probe/live-gates-BLOCKED.json))
+
+The live AWS probe the same day shows the root blocker is unchanged. Two defects were fixed:
+- BUG-001: the evidence directory was not committed.
+- BUG-002: a live gate crashed with `KeyError` instead of reporting BLOCKED.
 
 ## Acceptance tests (specs/11)
 | Test | Status | Evidence scope | Test command | Evidence |
@@ -118,7 +132,7 @@ None is reported as passed.
 | con-adr-for-conflicts | PASS | `docs/adr/` (19 ADRs) | [docs/adr/README.md](docs/adr/README.md) |
 | con-implementation-status | PASS | this file | — |
 | con-deliverables | PASS (artifacts) / live evidence BLOCKED | see the deliverables table below | — |
-| con-repo-hygiene | PASS | layout, `.gitignore`, no data committed | `python tests/validate_spec.py` PASS ([output](docs/evidence/tests/validate_spec.txt)) |
+| con-repo-hygiene | PASS | layout, `.gitignore`, no data committed. Build-and-test fixed BUG-001: `evidence/` used to ignore `docs/evidence/`; the pattern is now `/evidence/` | `python tests/validate_spec.py` PASS ([output](docs/evidence/tests/validate_spec.txt)), [run log](docs/evidence/tests/build-and-test-2026-12-09.md) |
 
 ## Deliverables (AGENTS.md)
 | Deliverable | Location | Status |
