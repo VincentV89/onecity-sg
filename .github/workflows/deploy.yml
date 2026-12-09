@@ -8,16 +8,30 @@ on:
     branches: [main]
 permissions:
   contents: read
-  id-token: write
 concurrency:
   group: deploy-staging
   cancel-in-progress: false
 
 jobs:
+  # Quality gate on the exact merged commit: a squash merge can differ from the PR head CI validated
+  # (main may have moved), so the full PR validation runs again on merge_commit_sha. No AWS credentials.
+  verify:
+    if: github.event.pull_request.merged == true && github.event.pull_request.base.ref == 'main'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+    with:
+      ref: ${{ github.event.pull_request.merge_commit_sha }}
+
   deploy:
+    needs: verify
     if: github.event.pull_request.merged == true && github.event.pull_request.base.ref == 'main'
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     environment: staging
+    permissions:
+      contents: read
+      id-token: write
     env:
       DEPLOY_SHA: ${{ github.event.pull_request.merge_commit_sha }}
       AWS_REGION: us-east-1
@@ -80,6 +94,17 @@ jobs:
           ONECITY_EVIDENCE_DIR: evidence/live
           GITHUB_SHA: ${{ env.DEPLOY_SHA }}
         run: uv run pytest -m live tests/live -o addopts="" --junitxml=evidence/live-smoke.xml
+      - name: Report BLOCKED live checks in the job summary (skips are not passes)
+        if: always()
+        run: |
+          {
+            echo "## Live smoke for $DEPLOY_SHA"
+            found=0
+            for f in $(find evidence/live -name '*BLOCKED*.json' 2>/dev/null); do
+              found=1; echo "- **BLOCKED** \`$f\`: $(jq -c . "$f")"
+            done
+            [ "$found" = 0 ] && echo "- no BLOCKED live checks"
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Browser verification of the deployed URL
         working-directory: apps/web
         env:

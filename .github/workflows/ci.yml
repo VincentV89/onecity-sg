@@ -1,20 +1,32 @@
 # PR validation only. No deploy job and no AWS credentials here (con-ci-pr-validation).
+# deploy.yml also calls this workflow (workflow_call) to re-validate the exact merged commit before deploying;
+# that call passes `ref` and still gets no AWS credentials (contents: read only).
 name: ci
 on:
   pull_request:
     types: [opened, synchronize, reopened]
     branches: [main]
+  workflow_call:
+    inputs:
+      ref:
+        description: Exact commit to validate (the merge commit SHA when called from deploy.yml)
+        type: string
+        required: true
 permissions:
   contents: read
 concurrency:
-  group: ci-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+  # Separate groups so the post-merge re-validation never cancels (or is cancelled by) the PR's own run.
+  group: ci-${{ github.event.pull_request.number }}-${{ inputs.ref && 'post-merge' || 'pr' }}
+  cancel-in-progress: ${{ !inputs.ref }}
 
 jobs:
   python:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
       - uses: astral-sh/setup-uv@v6
         with:
           version: "0.13.9"
@@ -43,8 +55,11 @@ jobs:
 
   web:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
@@ -76,8 +91,11 @@ jobs:
 
   cdk:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
@@ -92,15 +110,31 @@ jobs:
         run: |
           npm ci
           npm test
-          npx cdk synth -q -c env=staging -c originVerifySecret=ci-synth-only -c commitSha=${{ github.sha }}
+          npx cdk synth -q -c env=staging -c originVerifySecret=ci-synth-only -c commitSha=${{ inputs.ref || github.sha }}
           npm audit --omit=dev --audit-level=high
 
   secret-scan:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ inputs.ref }}
           fetch-depth: 0
       - uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # Single required status check for branch protection on main: fails unless every gate above succeeded.
+  ci-required:
+    if: always()
+    needs: [python, web, cdk, secret-scan]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: All quality gates passed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "gate results: $RESULTS"
+          for r in $RESULTS; do [ "$r" = "success" ] || { echo "a required gate did not succeed: $r"; exit 1; }; done

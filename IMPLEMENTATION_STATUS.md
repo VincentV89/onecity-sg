@@ -125,8 +125,8 @@ None is reported as passed.
 | con-preflight | PASS | `onecity_ingest/preflight.py` | [PREFLIGHT.md](PREFLIGHT.md) (records the BLOCKED items) |
 | con-region-model | PASS | `config/defaults.json` region, CDK `modelId` context | PF04; ADR-0012 |
 | con-iac-preview-services | PASS (synth) | CDK + `context_setup.py` | ADR-0005, cdk test (no unknown types) |
-| con-ci-pr-validation | PASS (static) | `.github/workflows/ci.yml` | `test_workflows.py`; first run happens on the PR |
-| con-post-merge-deploy | PASS (static) / execution BLOCKED | `.github/workflows/deploy.yml` | `test_workflows.py`; role trust unverified (PF13) |
+| con-ci-pr-validation | PASS (static) | `.github/workflows/ci.yml` (single required check `ci-required`) | `test_workflows.py`, actionlint clean; first run happens on the PR |
+| con-post-merge-deploy | PASS (static) / execution BLOCKED | `.github/workflows/deploy.yml` (`verify` re-runs ci.yml on `merge_commit_sha` before `deploy`) | `test_workflows.py`, actionlint clean; role trust unverified (PF13) |
 | con-deployed-verification | BLOCKED | deploy job: live pytest + Playwright on URL | no deployment |
 | con-cost-ceiling | PASS (guard) / actuals BLOCKED | `eval/onecity_eval/costs.py`, CDK budget | [COST_REPORT.md](docs/COST_REPORT.md); `ce:GetCostAndUsage` denied |
 | con-adr-for-conflicts | PASS | `docs/adr/` (19 ADRs) | [docs/adr/README.md](docs/adr/README.md) |
