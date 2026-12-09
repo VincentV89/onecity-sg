@@ -1,0 +1,11 @@
+# 13 | Presenter runbook (5–7 minutes)
+Preflight 30 minutes before: verify health, login, dataset manifest, Context active, both workgroup smoke tests, approved question references, cached recorded run labelled replay if necessary. Use selected real release months displayed in UI; do not say current ridership when historical. Close unrelated tabs, desktop 1440x900. Keep query budget available.
+
+0:00 — pain point: officer wants origin areas of morning journeys to the CBD, but needs agency datasets, semantic definitions and joins. Explain CBD demo = Downtown Core; origins are boarding locations, not residence.
+0:45 — open analyst, select golden Q01; switch both OFF and run, show actual discovery, SQL, answer, caveats and latency. Do not imply baseline must be wrong.
+1:45 — enable Context only, leave DuckDB OFF. Run same question, show actual retrieved table/metric/join evidence, compare correctness and exploratory calls. If both correct, demonstrate evidence/discovery difference or another preselected held-out question; disclose full evaluation report, not cherry-picked claims.
+2:45 — toggle DuckDB ON separately. Use compare all four, show config and actual engine evidence. Use prior measured run if live latency exceeds slot, label recorded and date. No fabricated playback.
+3:45 — open performance lab, run fixed P01/P02 workload on both engines, show same result hash and measured time. Clarify generated SQL comparisons are end-to-end, fixed query isolates engine. If no uplift, show raw results and explain observed workload size/configuration; do not promise vendor maximum.
+5:00 — show evaluation summary, source provenance and dataset coverage. Close: Discover, Understand, Accelerate. Optional show unsupported unique-person question and correct abstention.
+
+Failure handling: unavailable Context -> explain and run modes A/C only; unavailable DuckDB -> A/B only; no fallback disguised. Missing geo coverage -> use nongeo bus pair Q02. No data -> development fixture only with visible label, not live benchmark. If insufficient data volume use explicitly labelled separate synthetic or NYC benchmark, never imply Singapore observations. Keep verified source and query IDs visible.

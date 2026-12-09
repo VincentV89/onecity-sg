@@ -1,0 +1,70 @@
+{
+  "version": "1.0",
+  "workloads": [
+    {
+      "id": "P01",
+      "description": "Broad monthly mode/day aggregation",
+      "logical_sql": "SELECT year_month,mode,day_type,SUM(total_trips) AS trips FROM fact_od GROUP BY year_month,mode,day_type ORDER BY year_month,mode,day_type",
+      "parameters": [],
+      "requires_geo": false,
+      "expected_equivalence": "exact normalized rows including stable order",
+      "engine_overrides": {}
+    },
+    {
+      "id": "P02",
+      "description": "OD pair rank across all months",
+      "logical_sql": "SELECT mode,origin_code,destination_code,SUM(total_trips) AS trips FROM fact_od GROUP BY mode,origin_code,destination_code ORDER BY trips DESC,mode,origin_code,destination_code LIMIT 100",
+      "parameters": [],
+      "requires_geo": false,
+      "expected_equivalence": "exact normalized rows including stable order",
+      "engine_overrides": {}
+    },
+    {
+      "id": "P03",
+      "description": "Two dimension joins plus area aggregation",
+      "logical_sql": "SELECT o.area_id AS origin_area,d.area_id AS destination_area,SUM(f.total_trips) AS trips FROM fact_od f JOIN dim_node o ON f.mode=o.mode AND f.origin_code=o.node_code JOIN dim_node d ON f.mode=d.mode AND f.destination_code=d.node_code WHERE o.area_id IS NOT NULL AND d.area_id IS NOT NULL GROUP BY o.area_id,d.area_id ORDER BY trips DESC,origin_area,destination_area LIMIT 100",
+      "parameters": [],
+      "requires_geo": true,
+      "expected_equivalence": "exact normalized rows including stable order",
+      "engine_overrides": {}
+    },
+    {
+      "id": "P04",
+      "description": "Partition-filtered hour aggregation",
+      "logical_sql": "SELECT mode,hour_sgt,SUM(total_trips) AS trips FROM fact_od WHERE year_month=:M1 GROUP BY mode,hour_sgt ORDER BY mode,hour_sgt",
+      "parameters": [
+        "M1"
+      ],
+      "requires_geo": false,
+      "expected_equivalence": "exact normalized rows including stable order",
+      "engine_overrides": {}
+    },
+    {
+      "id": "P05",
+      "description": "Node tap totals",
+      "logical_sql": "SELECT mode,node_code,SUM(tap_in) AS entries,SUM(tap_out) AS exits FROM fact_node GROUP BY mode,node_code ORDER BY entries DESC,mode,node_code LIMIT 100",
+      "parameters": [],
+      "requires_geo": false,
+      "expected_equivalence": "exact normalized rows including stable order",
+      "engine_overrides": {}
+    },
+    {
+      "id": "P06",
+      "description": "Monthly OD rank using window function",
+      "logical_sql": "WITH totals AS (SELECT year_month,mode,origin_code,SUM(total_trips) AS trips FROM fact_od GROUP BY year_month,mode,origin_code), ranks AS (SELECT year_month,mode,origin_code,trips,ROW_NUMBER() OVER(PARTITION BY year_month,mode ORDER BY trips DESC,origin_code) AS rn FROM totals) SELECT year_month,mode,origin_code,trips,rn FROM ranks WHERE rn<=20 ORDER BY year_month,mode,rn",
+      "parameters": [],
+      "requires_geo": false,
+      "expected_equivalence": "exact normalized rows including stable order",
+      "engine_overrides": {}
+    },
+    {
+      "id": "P07",
+      "description": "Origin aggregation with day-type conditional sums",
+      "logical_sql": "SELECT mode,origin_code,SUM(CASE WHEN day_type='WEEKDAY' THEN total_trips ELSE 0 END) AS weekday_trips,SUM(CASE WHEN day_type='WEEKENDS/HOLIDAY' THEN total_trips ELSE 0 END) AS weekend_holiday_trips FROM fact_od GROUP BY mode,origin_code ORDER BY weekday_trips DESC,mode,origin_code LIMIT 100",
+      "parameters": [],
+      "requires_geo": false,
+      "expected_equivalence": "exact normalized rows including stable order",
+      "engine_overrides": {}
+    }
+  ]
+}

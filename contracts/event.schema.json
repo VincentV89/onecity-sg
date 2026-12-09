@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "run_id",
+    "sequence",
+    "timestamp",
+    "type",
+    "payload"
+  ],
+  "properties": {
+    "run_id": {
+      "type": "string"
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "type": {
+      "enum": [
+        "accepted",
+        "queued",
+        "discovery_started",
+        "discovery_result",
+        "plan_summary",
+        "query_submitted",
+        "query_completed",
+        "query_failed",
+        "synthesis_started",
+        "completed",
+        "abstained",
+        "partial",
+        "blocked",
+        "failed",
+        "cancelled"
+      ]
+    },
+    "payload": {
+      "type": "object",
+      "description": "Redacted observable evidence; never private reasoning, credentials, or presigned source URLs."
+    }
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "required": [
+    {
+      "id": "lta_bus_od",
+      "url": "https://datamall2.mytransport.sg/ltaodataservice/PV/ODBus",
+      "auth": "AccountKey",
+      "parameters": {
+        "Date": "YYYYMM"
+      },
+      "table": "fact_od"
+    },
+    {
+      "id": "lta_train_od",
+      "url": "https://datamall2.mytransport.sg/ltaodataservice/PV/ODTrain",
+      "auth": "AccountKey",
+      "parameters": {
+        "Date": "YYYYMM"
+      },
+      "table": "fact_od"
+    },
+    {
+      "id": "lta_bus_node",
+      "url": "https://datamall2.mytransport.sg/ltaodataservice/PV/Bus",
+      "auth": "AccountKey",
+      "parameters": {
+        "Date": "YYYYMM"
+      },
+      "table": "fact_node"
+    },
+    {
+      "id": "lta_train_node",
+      "url": "https://datamall2.mytransport.sg/ltaodataservice/PV/Train",
+      "auth": "AccountKey",
+      "parameters": {
+        "Date": "YYYYMM"
+      },
+      "table": "fact_node"
+    },
+    {
+      "id": "lta_bus_stops",
+      "url": "https://datamall2.mytransport.sg/ltaodataservice/BusStops",
+      "auth": "AccountKey",
+      "parameters": {
+        "$skip": 0
+      },
+      "table": "dim_node"
+    },
+    {
+      "id": "lta_station_lookup",
+      "url": "https://datamall.lta.gov.sg/content/datamall/en/static-data.html",
+      "table": "dim_node",
+      "acquisition": "verify station code/name CSV and GTFS source at preflight"
+    },
+    {
+      "id": "ura_mp2019",
+      "url": "https://data.gov.sg/datasets/d_4765db0e87b9c86336792efe8a1f7a66/view",
+      "dataset_id": "d_4765db0e87b9c86336792efe8a1f7a66",
+      "table": "dim_area"
+    },
+    {
+      "id": "lta_mrt_exits",
+      "url": "https://data.gov.sg/datasets/d_b39d3a0871985372d7e1637193335da5/view",
+      "dataset_id": "d_b39d3a0871985372d7e1637193335da5",
+      "table": "dim_node",
+      "role": "validation"
+    }
+  ],
+  "optional": [
+    {
+      "id": "nea_rainfall",
+      "url": "https://data.gov.sg/datasets/d_6580738cdd7db79374ed3152159fbd69/view"
+    },
+    {
+      "id": "lta_taxi",
+      "url": "https://data.gov.sg/datasets/d_e25662f1a062dd046453926aa284ba64/view",
+      "api": "https://api.data.gov.sg/v1/transport/taxi-availability",
+      "history": "unverified"
+    }
+  ]
+}

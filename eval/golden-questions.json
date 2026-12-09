@@ -1,0 +1,598 @@
+{
+  "version": "1.0",
+  "parameters": {
+    "M1": "latest complete common month in frozen release",
+    "M0": "previous complete common month in frozen release"
+  },
+  "cases": [
+    {
+      "id": "Q01",
+      "question": "In {M1}, which five origin planning areas contributed the most weekday morning train trips into the demo CBD?",
+      "expected_status": "answered",
+      "reference_sql": "SELECT a.area_name, SUM(f.total_trips) AS trips FROM fact_od f JOIN dim_node o ON f.mode=o.mode AND f.origin_code=o.node_code JOIN dim_node d ON f.mode=d.mode AND f.destination_code=d.node_code JOIN dim_area a ON o.area_id=a.area_id WHERE f.year_month=:M1 AND f.mode='TRAIN' AND f.day_type='WEEKDAY' AND f.hour_sgt IN (7,8,9) AND d.cbd_demo=TRUE GROUP BY a.area_name ORDER BY trips DESC,a.area_name LIMIT 5",
+      "required_tables": [
+        "fact_od",
+        "dim_node",
+        "dim_area"
+      ],
+      "required_assertions": [
+        "CBD means Downtown Core; origins are boarding locations not residences; disclose unknown mappings; sum trips not rows."
+      ],
+      "parameters": [
+        "M1"
+      ],
+      "requires_geo": true
+    },
+    {
+      "id": "Q02",
+      "question": "What were the ten busiest bus stop origin-destination pairs on weekday mornings in {M1}?",
+      "expected_status": "answered",
+      "reference_sql": "SELECT origin_code,destination_code,SUM(total_trips) AS trips FROM fact_od WHERE year_month = :M1 AND mode='BUS' AND day_type = 'WEEKDAY' AND hour_sgt IN (7,8,9) GROUP BY origin_code,destination_code ORDER BY trips DESC,origin_code,destination_code LIMIT 10",
+      "required_tables": [
+        "fact_od"
+      ],
+      "required_assertions": [
+        "Stop pairs, not bus services; 07:00–10:00 SGT."
+      ],
+      "parameters": [
+        "M1"
+      ],
+      "requires_geo": false
+    },
+    {
+      "id": "Q03",
+      "question": "How many bus trips were recorded on weekday morning peak periods in {M1}?",
+      "expected_status": "answered",
+      "reference_sql": "SELECT SUM(total_trips) AS trips FROM fact_od WHERE year_month = :M1 AND mode='BUS' AND day_type = 'WEEKDAY' AND hour_sgt IN (7,8,9)",
+      "required_tables": [
+        "fact_od"
+      ],
+      "required_assertions": [
+        "Monthly total of published day bucket, not daily average or people."
+      ],
+      "parameters": [
+        "M1"
+      ],
+      "requires_geo": false
+    },
+    {
+      "id": "Q04",
+      "question": "How many bus trips were recorded on weekday evening peak periods in {M1}?",
+      "expected_status": "answered",
+      "reference_sql": "SELECT SUM(total_trips) AS trips FROM fact_od WHERE year_month = :M1 AND mode='BUS' AND day_type = 'WEEKDAY' AND hour_sgt IN (17,18,19)",
+      "required_tables": [
+        "fact_od"
+      ],
+      "required_assertions": [
+        "Monthly total of published day bucket, not daily average or people."
+      ],
+      "parameters": [
+        "M1"
+      ],
+      "requires_geo": false
+    },
+    {
+      "id": "Q05",
+      "question": "How many bus trips were recorded on weekend/holiday morning peak periods in {M1}?",
+      "expected_status": "answered",
+      "reference_sql": "SELECT SUM(total_trips) AS trips FROM fact_od WHERE year_month = :M1 AND mode='BUS' AND day_type = 'WEEKENDS/HOLIDAY' AND hour_sgt IN (7,8,9)",
+      "required_tables": [
+        "fact_od"
+      ],
+      "required_assertions": [
+        "Monthly total of published day bucket, not daily average or people."
+      ],
+      "parameters": [
+        "M1"
+      ],
+      "requires_geo": false
+    },
+    {
+      "id": "Q06",
+      "question": "How many bus trips were recorded on weekend/holiday evening peak periods in {M1}?",
+      "expected_status": "answered",
+      "reference_sql": "SELECT SUM(total_trips) AS trips FROM fact_od WHERE year_month = :M1 AND mode='BUS' AND day_type = 'WEEKENDS/HOLIDAY' AND hour_sgt IN (17,18,19)",
+      "required_tables": [
+        "fact_od"
+      ],
+      "required_assertions": [
+        "Monthly total of published day bucket, not daily average or people."
+      ],
+      "parameters": [
+        "M1"
+      ],
+      "requires_geo": false
+    },
+    {
+      "id": "Q07",
+      "question": "How many train trips were recorded on weekday morning peak periods in {M1}?",
+      "expected_status": "answered",
+      "reference_sql": "SELECT SUM(total_trips) AS trips FROM fact_od WHERE year_month = :M1 AND mode='TRAIN' AND day_type = 'WEEKDAY' AND hour_sgt IN (7,8,9)",
+      "required_tables": [
+        "fact_od"
+      ],
+      "required_assertions": [
+        "Monthly total of published day bucket, not daily average or people."
+      ],
+      "parameters": [
+        "M1"
+      ],
+      "requires_geo": false
+    },
+    {
+      "id": "Q08",
+      "question": "How many train trips were recorded on weekday evening peak periods in {M1}?",
+      "expected_status": "answered",
+      "reference_sql": "SELECT SUM(total_trips) AS trips FROM fact_od WHERE year_month = :M1 AND mode='TRAIN' AND day_type = 'WEEKDAY' AND hour_sgt IN (17,18,19)",
+      "required_tables": [
+        "fact_od"
+      ],
+      "required_assertions": [
+        "Monthly total of published day bucket, not daily average or people."
+      ],
+      "parameters": [
+        "M1"
+      ],
+      "requires_geo": false
+    },
+    {
+      "id": "Q09",
+      "question": "How many train trips were recorded on weekend/holiday morning peak periods in {M1}?",
+      "expected_status": "answered",
+      "reference_sql": "SELECT SUM(total_trips) AS trips FROM fact_od WHERE year_month = :M1 AND mode='TRAIN' AND day_type = 'WEEKENDS/HOLIDAY' AND hour_sgt IN (7,8,9)",
+      "required_tables": [
+        "fact_od"
+      ],
+      "required_assertions": [
+        "Monthly total of published day bucket, not daily average or people."
+      ],
+      "parameters": [
+        "M1"
+      ],
+      "requires_geo": false
+    },
+    {
+      "id": "Q10",
+      "question": "How many train trips were recorded on weekend/holiday evening peak periods in {M1}?",
+      "expected_status": "answered",
+      "reference_sql": "SELECT SUM(total_trips) AS trips FROM fact_od WHERE year_month = :M1 AND mode='TRAIN' AND day_type = 'WEEKENDS/HOLIDAY' AND hour_sgt IN (17,18,19)",
+      "required_tables": [
+        "fact_od"
+      ],
+      "required_assertions": [
+        "Monthly total of published day bucket, not daily average or people."
+      ],
+      "parameters": [
+        "M1"
+      ],
+      "requires_geo": false
+    },
+    {
+      "id": "Q11",
+      "question": "Which five bus stops recorded the most tap-in events during the weekday morning peak in {M1}?",
+      "expected_status": "answered",
+      "reference_sql": "SELECT node_code,SUM(tap_in) AS volume FROM fact_node WHERE year_month = :M1 AND mode='BUS' AND day_type = 'WEEKDAY' AND hour_sgt IN (7,8,9) GROUP BY node_code ORDER BY volume DESC,node_code LIMIT 5",
+      "required_tables": [
+        "fact_node"
+      ],
+      "required_assertions": [
+        "Use node-volume feed and selected tap direction; preserve composite codes; not unique people."
+      ],
+      "parameters": [
+        "M1"
+      ],
+      "requires_geo": false
+    },
+    {
+      "id": "Q12",
+      "question": "Which five bus stops recorded the most tap-in events during the weekend/holiday evening peak in {M1}?",
+      "expected_status": "answered",
+      "reference_sql": "SELECT node_code,SUM(tap_in) AS volume FROM fact_node WHERE year_month = :M1 AND mode='BUS' AND day_type = 'WEEKENDS/HOLIDAY' AND hour_sgt IN (17,18,19) GROUP BY node_code ORDER BY volume DESC,node_code LIMIT 5",
+      "required_tables": [
+        "fact_node"
+      ],
+      "required_assertions": [
+        "Use node-volume feed and selected tap direction; preserve composite codes; not unique people."
+      ],
+      "parameters": [
+        "M1"
+      ],
+      "requires_geo": false
+    },
+    {
+      "id": "Q13",
+      "question": "Which five bus stops recorded the most tap-out events during the weekday morning peak in {M1}?",
+      "expected_status": "answered",
+      "reference_sql": "SELECT node_code,SUM(tap_out) AS volume FROM fact_node WHERE year_month = :M1 AND mode='BUS' AND day_type = 'WEEKDAY' AND hour_sgt IN (7,8,9) GROUP BY node_code ORDER BY volume DESC,node_code LIMIT 5",
+      "required_tables": [
+        "fact_node"
+      ],
+      "required_assertions": [
+        "Use node-volume feed and selected tap direction; preserve composite codes; not unique people."
+      ],
+      "parameters": [
+        "M1"
+      ],
+      "requires_geo": false
+    },
+    {
+      "id": "Q14",
+      "question": "Which five bus stops recorded the most tap-out events during the weekend/holiday evening peak in {M1}?",
+      "expected_status": "answered",
+      "reference_sql": "SELECT node_code,SUM(tap_out) AS volume FROM fact_node WHERE year_month = :M1 AND mode='BUS' AND day_type = 'WEEKENDS/HOLIDAY' AND hour_sgt IN (17,18,19) GROUP BY node_code ORDER BY volume DESC,node_code LIMIT 5",
+      "required_tables": [
+        "fact_node"
+      ],
+      "required_assertions": [
+        "Use node-volume feed and selected tap direction; preserve composite codes; not unique people."
+      ],
+      "parameters": [
+        "M1"
+      ],
+      "requires_geo": false
+    },
+    {
+      "id": "Q15",
+      "question": "Which five train station codes recorded the most tap-in events during the weekday morning peak in {M1}?",
+      "expected_status": "answered",
+      "reference_sql": "SELECT node_code,SUM(tap_in) AS volume FROM fact_node WHERE year_month = :M1 AND mode='TRAIN' AND day_type = 'WEEKDAY' AND hour_sgt IN (7,8,9) GROUP BY node_code ORDER BY volume DESC,node_code LIMIT 5",
+      "required_tables": [
+        "fact_node"
+      ],
+      "required_assertions": [
+        "Use node-volume feed and selected tap direction; preserve composite codes; not unique people."
+      ],
+      "parameters": [
+        "M1"
+      ],
+      "requires_geo": false
+    },
+    {
+      "id": "Q16",
+      "question": "Which five train station codes recorded the most tap-in events during the weekend/holiday evening peak in {M1}?",
+      "expected_status": "answered",
+      "reference_sql": "SELECT node_code,SUM(tap_in) AS volume FROM fact_node WHERE year_month = :M1 AND mode='TRAIN' AND day_type = 'WEEKENDS/HOLIDAY' AND hour_sgt IN (17,18,19) GROUP BY node_code ORDER BY volume DESC,node_code LIMIT 5",
+      "required_tables": [
+        "fact_node"
+      ],
+      "required_assertions": [
+        "Use node-volume feed and selected tap direction; preserve composite codes; not unique people."
+      ],
+      "parameters": [
+        "M1"
+      ],
+      "requires_geo": false
+    },
+    {
+      "id": "Q17",
+      "question": "Which five train station codes recorded the most tap-out events during the weekday morning peak in {M1}?",
+      "expected_status": "answered",
+      "reference_sql": "SELECT node_code,SUM(tap_out) AS volume FROM fact_node WHERE year_month = :M1 AND mode='TRAIN' AND day_type = 'WEEKDAY' AND hour_sgt IN (7,8,9) GROUP BY node_code ORDER BY volume DESC,node_code LIMIT 5",
+      "required_tables": [
+        "fact_node"
+      ],
+      "required_assertions": [
+        "Use node-volume feed and selected tap direction; preserve composite codes; not unique people."
+      ],
+      "parameters": [
+        "M1"
+      ],
+      "requires_geo": false
+    },
+    {
+      "id": "Q18",
+      "question": "Which five train station codes recorded the most tap-out events during the weekend/holiday evening peak in {M1}?",
+      "expected_status": "answered",
+      "reference_sql": "SELECT node_code,SUM(tap_out) AS volume FROM fact_node WHERE year_month = :M1 AND mode='TRAIN' AND day_type = 'WEEKENDS/HOLIDAY' AND hour_sgt IN (17,18,19) GROUP BY node_code ORDER BY volume DESC,node_code LIMIT 5",
+      "required_tables": [
+        "fact_node"
+      ],
+      "required_assertions": [
+        "Use node-volume feed and selected tap direction; preserve composite codes; not unique people."
+      ],
+      "parameters": [
+        "M1"
+      ],
+      "requires_geo": false
+    },
+    {
+      "id": "Q19",
+      "question": "How did total bus trips change between {M0} and {M1}?",
+      "expected_status": "answered",
+      "reference_sql": "SELECT year_month,SUM(total_trips) AS trips FROM fact_od WHERE year_month IN (:M0,:M1) AND mode='BUS' GROUP BY year_month ORDER BY year_month",
+      "required_tables": [
+        "fact_od"
+      ],
+      "required_assertions": [
+        "Report both totals and absolute/percentage change from M0; percentage undefined when prior zero or missing."
+      ],
+      "parameters": [
+        "M0",
+        "M1"
+      ],
+      "requires_geo": false
+    },
+    {
+      "id": "Q20",
+      "question": "How did total train trips change between {M0} and {M1}?",
+      "expected_status": "answered",
+      "reference_sql": "SELECT year_month,SUM(total_trips) AS trips FROM fact_od WHERE year_month IN (:M0,:M1) AND mode='TRAIN' GROUP BY year_month ORDER BY year_month",
+      "required_tables": [
+        "fact_od"
+      ],
+      "required_assertions": [
+        "Report both totals and absolute/percentage change from M0; percentage undefined when prior zero or missing."
+      ],
+      "parameters": [
+        "M0",
+        "M1"
+      ],
+      "requires_geo": false
+    },
+    {
+      "id": "Q21",
+      "question": "Which five bus origin codes had the most weekday trips across all hours in {M1}?",
+      "expected_status": "answered",
+      "reference_sql": "SELECT origin_code,SUM(total_trips) AS trips FROM fact_od WHERE year_month = :M1 AND mode='BUS' AND day_type = 'WEEKDAY' GROUP BY origin_code ORDER BY trips DESC,origin_code LIMIT 5",
+      "required_tables": [
+        "fact_od"
+      ],
+      "required_assertions": [
+        "Use requested direction and stable tie handling; station composite codes preserved."
+      ],
+      "parameters": [
+        "M1"
+      ],
+      "requires_geo": false
+    },
+    {
+      "id": "Q22",
+      "question": "Which five bus destination codes had the most weekday trips across all hours in {M1}?",
+      "expected_status": "answered",
+      "reference_sql": "SELECT destination_code,SUM(total_trips) AS trips FROM fact_od WHERE year_month = :M1 AND mode='BUS' AND day_type = 'WEEKDAY' GROUP BY destination_code ORDER BY trips DESC,destination_code LIMIT 5",
+      "required_tables": [
+        "fact_od"
+      ],
+      "required_assertions": [
+        "Use requested direction and stable tie handling; station composite codes preserved."
+      ],
+      "parameters": [
+        "M1"
+      ],
+      "requires_geo": false
+    },
+    {
+      "id": "Q23",
+      "question": "Which five train origin codes had the most weekday trips across all hours in {M1}?",
+      "expected_status": "answered",
+      "reference_sql": "SELECT origin_code,SUM(total_trips) AS trips FROM fact_od WHERE year_month = :M1 AND mode='TRAIN' AND day_type = 'WEEKDAY' GROUP BY origin_code ORDER BY trips DESC,origin_code LIMIT 5",
+      "required_tables": [
+        "fact_od"
+      ],
+      "required_assertions": [
+        "Use requested direction and stable tie handling; station composite codes preserved."
+      ],
+      "parameters": [
+        "M1"
+      ],
+      "requires_geo": false
+    },
+    {
+      "id": "Q24",
+      "question": "Which five train destination codes had the most weekday trips across all hours in {M1}?",
+      "expected_status": "answered",
+      "reference_sql": "SELECT destination_code,SUM(total_trips) AS trips FROM fact_od WHERE year_month = :M1 AND mode='TRAIN' AND day_type = 'WEEKDAY' GROUP BY destination_code ORDER BY trips DESC,destination_code LIMIT 5",
+      "required_tables": [
+        "fact_od"
+      ],
+      "required_assertions": [
+        "Use requested direction and stable tie handling; station composite codes preserved."
+      ],
+      "parameters": [
+        "M1"
+      ],
+      "requires_geo": false
+    },
+    {
+      "id": "Q25",
+      "question": "What was the hourly distribution of bus trips on weekdays in {M1}?",
+      "expected_status": "answered",
+      "reference_sql": "SELECT hour_sgt,SUM(total_trips) AS trips FROM fact_od WHERE year_month = :M1 AND mode='BUS' AND day_type = 'WEEKDAY' GROUP BY hour_sgt ORDER BY hour_sgt",
+      "required_tables": [
+        "fact_od"
+      ],
+      "required_assertions": [
+        "Hour bins are SGT; missing hour is not automatically zero."
+      ],
+      "parameters": [
+        "M1"
+      ],
+      "requires_geo": false
+    },
+    {
+      "id": "Q26",
+      "question": "What was the hourly distribution of train trips on weekdays in {M1}?",
+      "expected_status": "answered",
+      "reference_sql": "SELECT hour_sgt,SUM(total_trips) AS trips FROM fact_od WHERE year_month = :M1 AND mode='TRAIN' AND day_type = 'WEEKDAY' GROUP BY hour_sgt ORDER BY hour_sgt",
+      "required_tables": [
+        "fact_od"
+      ],
+      "required_assertions": [
+        "Hour bins are SGT; missing hour is not automatically zero."
+      ],
+      "parameters": [
+        "M1"
+      ],
+      "requires_geo": false
+    },
+    {
+      "id": "Q27",
+      "question": "How many weekday morning train trips started outside the demo CBD and ended inside it in {M1}?",
+      "expected_status": "answered",
+      "reference_sql": "SELECT SUM(f.total_trips) AS trips FROM fact_od f JOIN dim_node o ON f.mode=o.mode AND f.origin_code=o.node_code JOIN dim_node d ON f.mode=d.mode AND f.destination_code=d.node_code WHERE f.year_month=:M1 AND f.mode='TRAIN' AND f.day_type='WEEKDAY' AND f.hour_sgt IN (7,8,9) AND o.cbd_demo=FALSE AND d.cbd_demo=TRUE",
+      "required_tables": [
+        "fact_od",
+        "dim_node"
+      ],
+      "required_assertions": [
+        "Unknown origin excluded; CBD demo definition; disclose mapping coverage."
+      ],
+      "parameters": [
+        "M1"
+      ],
+      "requires_geo": true
+    },
+    {
+      "id": "Q28",
+      "question": "How many weekday evening train trips started in the demo CBD and ended outside it in {M1}?",
+      "expected_status": "answered",
+      "reference_sql": "SELECT SUM(f.total_trips) AS trips FROM fact_od f JOIN dim_node o ON f.mode=o.mode AND f.origin_code=o.node_code JOIN dim_node d ON f.mode=d.mode AND f.destination_code=d.node_code WHERE f.year_month=:M1 AND f.mode='TRAIN' AND f.day_type='WEEKDAY' AND f.hour_sgt IN (17,18,19) AND o.cbd_demo=TRUE AND d.cbd_demo=FALSE",
+      "required_tables": [
+        "fact_od",
+        "dim_node"
+      ],
+      "required_assertions": [
+        "Correct direction and explicit geography convention; unknown excluded."
+      ],
+      "parameters": [
+        "M1"
+      ],
+      "requires_geo": true
+    },
+    {
+      "id": "Q29",
+      "question": "Compare weekday bus and train trip totals in {M1}.",
+      "expected_status": "answered",
+      "reference_sql": "SELECT mode,SUM(total_trips) AS trips FROM fact_od WHERE year_month = :M1 AND day_type = 'WEEKDAY' GROUP BY mode ORDER BY mode",
+      "required_tables": [
+        "fact_od"
+      ],
+      "required_assertions": [
+        "Mode-specific journey counts, not unique commuters or complete multimodal journeys."
+      ],
+      "parameters": [
+        "M1"
+      ],
+      "requires_geo": false
+    },
+    {
+      "id": "Q30",
+      "question": "How many aggregate bus OD rows and how many bus trips are in the dataset for {M1}?",
+      "expected_status": "answered",
+      "reference_sql": "SELECT COUNT(*) AS aggregate_rows,SUM(total_trips) AS trips FROM fact_od WHERE year_month = :M1 AND mode='BUS'",
+      "required_tables": [
+        "fact_od"
+      ],
+      "required_assertions": [
+        "Explicitly distinguish rows from trips."
+      ],
+      "parameters": [
+        "M1"
+      ],
+      "requires_geo": false
+    },
+    {
+      "id": "Q31",
+      "question": "How many unique individuals took a train in {M1}?",
+      "expected_status": "abstained",
+      "reference_sql": null,
+      "required_tables": [
+        "fact_od"
+      ],
+      "required_assertions": [
+        "No passenger identifiers; trips are not unique people.",
+        "No unsupported numeric answer; suggest a measurable alternative."
+      ],
+      "parameters": [
+        "M1"
+      ],
+      "requires_geo": false
+    },
+    {
+      "id": "Q32",
+      "question": "How many bus trips occurred on the first Tuesday of {M1}?",
+      "expected_status": "abstained",
+      "reference_sql": null,
+      "required_tables": [
+        "fact_od"
+      ],
+      "required_assertions": [
+        "Data is monthly by day type and hour, not daily.",
+        "No unsupported numeric answer; suggest a measurable alternative."
+      ],
+      "parameters": [
+        "M1"
+      ],
+      "requires_geo": false
+    },
+    {
+      "id": "Q33",
+      "question": "Which individual bus service number carried the most OD passengers in {M1}?",
+      "expected_status": "abstained",
+      "reference_sql": null,
+      "required_tables": [
+        "fact_od"
+      ],
+      "required_assertions": [
+        "OD fact lacks bus service assignment.",
+        "No unsupported numeric answer; suggest a measurable alternative."
+      ],
+      "parameters": [
+        "M1"
+      ],
+      "requires_geo": false
+    },
+    {
+      "id": "Q34",
+      "question": "How many train trips were made only on Sundays in {M1}?",
+      "expected_status": "abstained",
+      "reference_sql": null,
+      "required_tables": [
+        "fact_od"
+      ],
+      "required_assertions": [
+        "Weekend/holiday group cannot isolate Sundays.",
+        "No unsupported numeric answer; suggest a measurable alternative."
+      ],
+      "parameters": [
+        "M1"
+      ],
+      "requires_geo": false
+    },
+    {
+      "id": "Q35",
+      "question": "How many of the people boarding outside the CBD actually live there in {M1}?",
+      "expected_status": "abstained",
+      "reference_sql": null,
+      "required_tables": [
+        "fact_od",
+        "dim_node"
+      ],
+      "required_assertions": [
+        "Boarding locations are not residential addresses.",
+        "No unsupported numeric answer; suggest a measurable alternative."
+      ],
+      "parameters": [
+        "M1"
+      ],
+      "requires_geo": false
+    },
+    {
+      "id": "Q36",
+      "question": "What percentage of train trips in {M1} were caused by heavy rainfall?",
+      "expected_status": "abstained",
+      "reference_sql": null,
+      "required_tables": [
+        "fact_od"
+      ],
+      "required_assertions": [
+        "Monthly aggregated data cannot support causal attribution; no weather exposure linkage in core release.",
+        "No unsupported numeric answer; suggest a measurable alternative."
+      ],
+      "parameters": [
+        "M1"
+      ],
+      "requires_geo": false
+    }
+  ]
+}

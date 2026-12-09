@@ -1,0 +1,40 @@
+{
+  "default": {
+    "context_enabled": true,
+    "duckdb_enabled": true
+  },
+  "modes": [
+    {
+      "id": "A",
+      "context_enabled": false,
+      "duckdb_enabled": false,
+      "discovery": "glue_bm25",
+      "engine": "Athena engine version 3",
+      "workgroup_prefix": "onecity-v3"
+    },
+    {
+      "id": "B",
+      "context_enabled": true,
+      "duckdb_enabled": false,
+      "discovery": "aws_context",
+      "engine": "Athena engine version 3",
+      "workgroup_prefix": "onecity-v3"
+    },
+    {
+      "id": "C",
+      "context_enabled": false,
+      "duckdb_enabled": true,
+      "discovery": "glue_bm25",
+      "engine": "DuckDB",
+      "workgroup_prefix": "onecity-duckdb"
+    },
+    {
+      "id": "D",
+      "context_enabled": true,
+      "duckdb_enabled": true,
+      "discovery": "aws_context",
+      "engine": "DuckDB",
+      "workgroup_prefix": "onecity-duckdb"
+    }
+  ]
+}
