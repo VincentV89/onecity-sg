@@ -110,7 +110,7 @@ jobs:
         run: |
           npm ci
           npm test
-          npx cdk synth -q -c env=staging -c originVerifySecret=ci-synth-only -c commitSha=${{ inputs.ref || github.sha }}
+          npx cdk synth -q -c env=staging -c deployRoleArn=arn:aws:iam::879594333699:role/ci-synth-only -c commitSha=${{ inputs.ref || github.sha }}
           npm audit --omit=dev --audit-level=high
 
   secret-scan:

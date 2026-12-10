@@ -9,7 +9,7 @@ new OneCityStack(app, `OneCitySg-${envName}`, {
   envName,
   modelId: app.node.tryGetContext("modelId"),
   budgetUsd: Number(app.node.tryGetContext("budgetUsd")),
-  originVerifySecret: app.node.tryGetContext("originVerifySecret") ?? process.env.ORIGIN_VERIFY_SECRET ?? "",
+  deployRoleArn: app.node.tryGetContext("deployRoleArn") ?? process.env.AWS_DEPLOY_ROLE_ARN,
   alarmEmail: app.node.tryGetContext("alarmEmail") ?? process.env.ALARM_EMAIL,
   commitSha: app.node.tryGetContext("commitSha") ?? process.env.GITHUB_SHA ?? "local",
   webAssetPath: app.node.tryGetContext("webAssetPath") ?? "../../apps/web/out",

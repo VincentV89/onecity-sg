@@ -27,7 +27,7 @@ jobs:
     needs: verify
     if: github.event.pull_request.merged == true && github.event.pull_request.base.ref == 'main'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     environment: staging
     permissions:
       contents: read
@@ -35,17 +35,16 @@ jobs:
     env:
       DEPLOY_SHA: ${{ github.event.pull_request.merge_commit_sha }}
       AWS_REGION: us-east-1
+      AWS_DEPLOY_ROLE_ARN: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.merge_commit_sha }}
-      - name: Verify the checked-out tree is the exact merged commit
-        run: test "$(git rev-parse HEAD)" = "$DEPLOY_SHA"
-      - uses: aws-actions/configure-aws-credentials@v4
-        with:
-          role-to-assume: arn:aws:iam::879594333699:role/strikezone-github-deploy
-          role-session-name: onecity-deploy-${{ github.run_id }}
-          aws-region: us-east-1
+          persist-credentials: false
+      - name: Verify deployment inputs
+        run: |
+          test "$(git rev-parse HEAD)" = "$DEPLOY_SHA"
+          test -n "$AWS_DEPLOY_ROLE_ARN" || { echo "Set AWS_DEPLOY_ROLE_ARN in the GitHub staging environment"; exit 1; }
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
@@ -53,28 +52,36 @@ jobs:
         with:
           version: "0.13.9"
       - run: uv sync --frozen --all-groups
-      - name: Build web
+      - name: Build web and install the smoke-test browser
         working-directory: apps/web
+        run: |
+          npm ci && npm run build
+          npx playwright install --with-deps chromium
+      - name: Build CDK
+        working-directory: infra/cdk
         run: npm ci && npm run build
+      - name: Assume the deployment role
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.AWS_DEPLOY_ROLE_ARN }}
+          role-session-name: onecity-deploy-${{ github.run_id }}
+          aws-region: us-east-1
       - name: CDK deploy (image built from this commit)
         working-directory: infra/cdk
-        env:
-          ORIGIN_VERIFY_SECRET: ${{ secrets.ORIGIN_VERIFY_SECRET }}
-          ALARM_EMAIL: ${{ vars.ALARM_EMAIL }}
         run: |
-          test -n "$ORIGIN_VERIFY_SECRET" || { echo "BLOCKED: secrets.ORIGIN_VERIFY_SECRET is not set"; exit 1; }
-          npm ci
-          npm run build
-          npx cdk deploy -c env=staging -c commitSha="$DEPLOY_SHA" -c originVerifySecret="$ORIGIN_VERIFY_SECRET" \
+          npx cdk deploy -c env=staging -c commitSha="$DEPLOY_SHA" \
             --require-approval never --outputs-file cdk-outputs.json
           jq -e --arg sha "$DEPLOY_SHA" '."OneCitySg-staging".CommitSha == $sha' cdk-outputs.json
       - name: Record deployment outputs
+        id: deployment
         run: |
           mkdir -p evidence
-          jq --arg sha "$DEPLOY_SHA" --arg run "${{ github.run_id }}" '. + {deployed_commit: $sha, workflow_run: $run}' \
+          jq --arg sha "$DEPLOY_SHA" --arg run "$GITHUB_RUN_ID" '. + {deployed_commit: $sha, workflow_run: $run}' \
             infra/cdk/cdk-outputs.json > evidence/deployment-outputs.json
-          echo "URL=$(jq -r '."OneCitySg-staging".Url' infra/cdk/cdk-outputs.json)" >> "$GITHUB_ENV"
-          echo "CLIENT_ID=$(jq -r '."OneCitySg-staging".UserPoolClientId' infra/cdk/cdk-outputs.json)" >> "$GITHUB_ENV"
+          url=$(jq -er '."OneCitySg-staging".Url' infra/cdk/cdk-outputs.json)
+          echo "URL=$url" >> "$GITHUB_ENV"
+          role_arn=$(jq -er '."OneCitySg-staging".StagingSmokeRoleArn' infra/cdk/cdk-outputs.json)
+          echo "smoke_role_arn=$role_arn" >> "$GITHUB_OUTPUT"
       - name: Wait for the deployed URL to serve this commit
         run: |
           for i in $(seq 1 60); do
@@ -82,38 +89,25 @@ jobs:
             [ "$sha" = "$DEPLOY_SHA" ] && exit 0; sleep 10
           done
           echo "deployed URL does not serve $DEPLOY_SHA"; exit 1
-      - name: Live smoke tests (real AWS; BLOCKED items are reported, not hidden)
-        env:
-          ONECITY_LIVE: "1"
-          ONECITY_API_URL: ${{ env.URL }}
-          ONECITY_RELEASE_ID: ${{ vars.ONECITY_RELEASE_ID }}
-          ONECITY_CONTEXT_ID: ${{ vars.ONECITY_CONTEXT_ID }}
-          ONECITY_COGNITO_CLIENT_ID: ${{ env.CLIENT_ID }}
-          ONECITY_EVAL_USER: ${{ secrets.E2E_USER }}
-          ONECITY_EVAL_PASSWORD: ${{ secrets.E2E_PASSWORD }}
-          ONECITY_EVIDENCE_DIR: evidence/live
-          GITHUB_SHA: ${{ env.DEPLOY_SHA }}
-        run: uv run pytest -m live tests/live -o addopts="" --junitxml=evidence/live-smoke.xml
+      - name: Assume the staging smoke-test role
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ steps.deployment.outputs.smoke_role_arn }}
+          role-session-name: onecity-smoke-${{ github.run_id }}
+          role-chaining: true
+          role-skip-session-tagging: true
+          aws-region: us-east-1
+      - name: Prepare staging and run the live API and browser smoke tests
+        run: uv run python scripts/staging_smoke.py infra/cdk/cdk-outputs.json
       - name: Report BLOCKED live checks in the job summary (skips are not passes)
         if: always()
         run: |
           {
             echo "## Live smoke for $DEPLOY_SHA"
-            found=0
             for f in $(find evidence/live -name '*BLOCKED*.json' 2>/dev/null); do
-              found=1; echo "- **BLOCKED** \`$f\`: $(jq -c . "$f")"
+              echo "- **BLOCKED** \`$f\`: $(jq -c . "$f")"
             done
-            [ "$found" = 0 ] && echo "- no BLOCKED live checks"
           } >> "$GITHUB_STEP_SUMMARY"
-      - name: Browser verification of the deployed URL
-        working-directory: apps/web
-        env:
-          PLAYWRIGHT_BASE_URL: ${{ env.URL }}
-          E2E_USER: ${{ secrets.E2E_USER }}
-          E2E_PASSWORD: ${{ secrets.E2E_PASSWORD }}
-        run: |
-          npx playwright install --with-deps chromium
-          npx playwright test --project=desktop tests/deployed.spec.ts tests/toggles.spec.ts
       - uses: actions/upload-artifact@v4
         if: always()
         with:

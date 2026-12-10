@@ -17,7 +17,7 @@ function synth(): Template {
   const app = new cdk.App({ context: { "aws:cdk:bundling-stacks": [] } });
   const stack = new OneCityStack(app, "Test", {
     env: { account: "879594333699", region: "us-east-1" }, envName: "staging", modelId: "us.anthropic.claude-opus-5-5",
-    budgetUsd: 1000, originVerifySecret: "test-secret", commitSha: "abc123", webAssetPath: web, imageAssetPath: img,
+    budgetUsd: 1000, deployRoleArn: "arn:aws:iam::879594333699:role/ci-synth-only", commitSha: "abc123", webAssetPath: web, imageAssetPath: img,
   });
   return Template.fromStack(stack);
 }
@@ -79,4 +79,28 @@ test("buckets block public access and enforce TLS; budget + alarms present", () 
   t.resourceCountIs("AWS::Budgets::Budget", 1);
   t.resourceCountIs("AWS::SQS::Queue", 10);
   assert.ok(resources.filter((r) => r.Type === "AWS::CloudWatch::Alarm").length >= 9);
+});
+
+test("staging stores credentials in AWS and exposes only the smoke secret ARN", () => {
+  t.resourceCountIs("AWS::SecretsManager::Secret", 2);
+  t.hasResourceProperties("AWS::SecretsManager::Secret", {
+    GenerateSecretString: { ExcludePunctuation: true, PasswordLength: 48 },
+  });
+  const listener = JSON.stringify(t.findResources("AWS::ElasticLoadBalancingV2::ListenerRule"));
+  const distribution = JSON.stringify(t.findResources("AWS::CloudFront::Distribution"));
+  for (const resource of [listener, distribution]) {
+    assert.ok(resource.includes("resolve:secretsmanager:") && resource.includes("OriginVerification"));
+  }
+  t.hasOutput("StagingSmokeSecretArn", { Value: Match.objectLike({ Ref: Match.stringLikeRegexp("StagingSmokeUser") }) });
+  t.hasResourceProperties("AWS::IAM::Role", {
+    AssumeRolePolicyDocument: {
+      Statement: Match.arrayWith([Match.objectLike({
+        Principal: { AWS: "arn:aws:iam::879594333699:role/ci-synth-only" },
+      })]),
+    },
+  });
+  assert.ok(policiesFor("StagingSmokeRole").includes("cognito-idp:AdminSetUserPassword"));
+  for (const prefix of ["IngestRole", "WorkerRoleA", "WorkerRoleB", "WorkerRoleC", "WorkerRoleD"]) {
+    assert.ok(!policiesFor(prefix).includes("StagingSmokeUser"), prefix);
+  }
 });

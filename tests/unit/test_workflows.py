@@ -1,5 +1,7 @@
 """Static guarantees for CI/CD (con-ci-pr-validation, con-post-merge-deploy)."""
 
+import re
+
 import yaml
 from conftest import ROOT
 
@@ -61,14 +63,17 @@ def test_deploy_only_after_merge_into_main_with_exact_merge_commit():
     checkout = next(s for s in job["steps"] if str(s.get("uses", "")).startswith("actions/checkout"))
     assert checkout["with"]["ref"] == "${{ github.event.pull_request.merge_commit_sha }}"
     creds = next(s for s in job["steps"] if "configure-aws-credentials" in str(s.get("uses", "")))
-    assert creds["with"]["role-to-assume"] == "arn:aws:iam::879594333699:role/strikezone-github-deploy"
+    assert creds["with"]["role-to-assume"] == "${{ env.AWS_DEPLOY_ROLE_ARN }}"
+    assert job["env"]["AWS_DEPLOY_ROLE_ARN"] == "${{ vars.AWS_DEPLOY_ROLE_ARN }}"
+    workflow = (WF / "deploy.yml").read_text()
+    assert set(re.findall(r"vars\.([A-Z_]+)", workflow)) == {"AWS_DEPLOY_ROLE_ARN"}
+    assert "secrets." not in workflow
+    smoke_creds = next(s for s in job["steps"] if s.get("with", {}).get("role-chaining"))
+    assert smoke_creds["with"]["role-to-assume"] == "${{ steps.deployment.outputs.smoke_role_arn }}"
     assert "aws-access-key-id" not in creds["with"], "OIDC only, no static keys"
     assert dep["permissions"] == {"contents": "read"}
     assert job["permissions"]["id-token"] == "write", "OIDC token only in the deploy job"
     runs = " ".join(str(s.get("run", "")) for s in job["steps"])
-    assert (
-        'commitSha="$DEPLOY_SHA"' in runs
-        and "pytest -m live" in runs
-        and "PLAYWRIGHT_BASE_URL" in str(job["steps"])
-        and "GITHUB_STEP_SUMMARY" in runs
-    )
+    assert 'commitSha="$DEPLOY_SHA"' in runs
+    assert "scripts/staging_smoke.py infra/cdk/cdk-outputs.json" in runs
+    assert "GITHUB_STEP_SUMMARY" in runs

@@ -9,7 +9,7 @@ export default defineConfig({
   timeout: 60_000,
   retries: process.env.CI ? 1 : 0,
   reporter: [["list"], ["json", { outputFile: "test-results/results.json" }], ["html", { open: "never", outputFolder: "playwright-report" }]],
-  use: { baseURL: deployed ?? "http://127.0.0.1:8765", trace: "retain-on-failure", screenshot: "only-on-failure" },
+  use: { baseURL: deployed ?? "http://127.0.0.1:8765", trace: deployed ? "off" : "retain-on-failure", screenshot: deployed ? "off" : "only-on-failure" },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } }, testIgnore: deployed ? /mock-only/ : undefined },
     { name: "mobile", use: { ...devices["Desktop Chrome"], viewport: { width: 390, height: 844 }, isMobile: false }, testMatch: /a11y|responsive/ },

@@ -18,11 +18,13 @@ in [PREFLIGHT.md](PREFLIGHT.md) and [docs/evidence/preflight.json](docs/evidence
 `ssm:GetParameter` on `/one-city-sg/lta-key`, `athena:ListEngineVersions`/`GetWorkGroup`, `glue:GetDatabases`,
 `s3:ListAllMyBuckets`, `context:ListAgentContexts`, `cloudformation:ListStacks`, `iam:GetRole`,
 `sts:AssumeRole` (deploy role), `ce:GetCostAndUsage`, `ec2:DescribeAvailabilityZones`: **AccessDenied**.
-**Owner actions:** grant an operator role with these permissions (or run `make preflight`, `make ingest`,
-`make context-setup` as the CDK `IngestRole`), confirm that the `strikezone-github-deploy` trust policy allows this repo
-and the `staging` environment, and set the GitHub `staging` secrets and variables listed in
-[docs/runbooks/operations.md](docs/runbooks/operations.md). The merged-PR deploy job then runs the live gates
-automatically.
+**Owner actions:** configure the deploy role's OIDC trust and CDK access, and set its ARN as
+`AWS_DEPLOY_ROLE_ARN` in the GitHub `staging` environment. An initial import also requires the LTA key in AWS. The merged-PR deploy job
+prepares missing staging resources and runs the live gates. See [the staging runbook](docs/runbooks/operations.md).
+Local workflow, provisioning and CDK assertions are covered by
+[test_workflows.py](tests/unit/test_workflows.py), [test_staging_smoke.py](tests/unit/test_staging_smoke.py) and
+[stack.test.ts](infra/cdk/test/stack.test.ts). Local re-verification passed with 191 Python tests and seven CDK assertions. The live gates remain
+BLOCKED pending a successful deployment.
 
 ## Build-and-test re-verification (2026-12-09)
 Full log: [build-and-test-2026-12-09.md](docs/evidence/tests/build-and-test-2026-12-09.md).

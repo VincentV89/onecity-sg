@@ -14,6 +14,7 @@ import * as iam from "aws-cdk-lib/aws-iam";
 import * as logs from "aws-cdk-lib/aws-logs";
 import * as s3 from "aws-cdk-lib/aws-s3";
 import * as s3deploy from "aws-cdk-lib/aws-s3-deployment";
+import * as secrets from "aws-cdk-lib/aws-secretsmanager";
 import * as sns from "aws-cdk-lib/aws-sns";
 import * as subs from "aws-cdk-lib/aws-sns-subscriptions";
 import * as sqs from "aws-cdk-lib/aws-sqs";
@@ -25,7 +26,7 @@ export interface OneCityStackProps extends cdk.StackProps {
   envName: string;
   modelId: string;
   budgetUsd: number;
-  originVerifySecret: string;
+  deployRoleArn?: string;
   alarmEmail?: string;
   commitSha: string;
   webAssetPath: string;
@@ -155,6 +156,13 @@ export class OneCityStack extends cdk.Stack {
     });
     new cognito.CfnUserPoolGroup(this, "AdminGroup", { userPoolId: userPool.userPoolId, groupName: "admin", description: "Benchmark and evaluator access" });
 
+    const originVerification = new secrets.Secret(this, "OriginVerification", {
+      description: "OneCity SG CloudFront to ALB origin header",
+      generateSecretString: { passwordLength: 48, excludePunctuation: true },
+    });
+    // CDK emits a Secrets Manager dynamic reference. CloudFormation resolves it for both resources.
+    const originVerifyHeader = originVerification.secretValue.unsafeUnwrap();
+
     // ---- Network / compute -----------------------------------------------------------------------------
     // Public subnets only (no NAT gateway cost); tasks accept traffic only from the ALB security group.
     const vpc = new ec2.Vpc(this, "Vpc", { availabilityZones: [`${this.region}a`, `${this.region}b`], natGateways: 0, subnetConfiguration: [{ name: "public", subnetType: ec2.SubnetType.PUBLIC }] });
@@ -244,7 +252,7 @@ export class OneCityStack extends cdk.Stack {
     });
     // Requests without the CloudFront-injected secret header are rejected (no ALB origin bypass).
     listener.addAction("FromCloudFront", {
-      priority: 10, conditions: [elbv2.ListenerCondition.httpHeader("X-Origin-Verify", [props.originVerifySecret || "unset-synth-only"])],
+      priority: 10, conditions: [elbv2.ListenerCondition.httpHeader("X-Origin-Verify", [originVerifyHeader])],
       action: elbv2.ListenerAction.forward([tg]),
     });
 
@@ -306,7 +314,7 @@ export class OneCityStack extends cdk.Stack {
     contextIngestionRole.addToPrincipalPolicy(glueRead);
     releaseRead(contextIngestionRole);
     ingestRole.addToPrincipalPolicy(new iam.PolicyStatement({
-      actions: ["context:CreateConnection", "context:GetConnection", "context:CreateAgentContext", "context:GetAgentContext", "context:ListAgentContexts",
+      actions: ["context:CreateConnection", "context:GetConnection", "context:CreateAgentContext", "context:GetAgentContext", "context:ListAgentContexts", "context:ListOntologies", "context:PassConnection",
         "context:StartTask", "context:GetTask", "context:ListChangeSets", "context:SearchAgentContext", "context:TraverseAgentContext", "context:TagResource"],
       resources: ["*"],
     }));
@@ -349,7 +357,7 @@ if(u.endsWith('/')){r.uri=u+'index.html';}else if(u.indexOf('.')===-1){r.uri=u+'
         "/api/*": {
           origin: new origins.LoadBalancerV2Origin(alb, {
             protocolPolicy: cloudfront.OriginProtocolPolicy.HTTP_ONLY, readTimeout: cdk.Duration.seconds(60), keepaliveTimeout: cdk.Duration.seconds(60),
-            customHeaders: { "X-Origin-Verify": props.originVerifySecret || "unset-synth-only" },
+            customHeaders: { "X-Origin-Verify": originVerifyHeader },
           }),
           viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.HTTPS_ONLY,
           allowedMethods: cloudfront.AllowedMethods.ALLOW_ALL,
@@ -415,6 +423,41 @@ if(u.endsWith('/')){r.uri=u+'index.html';}else if(u.indexOf('.')===-1){r.uri=u+'
     out("IngestRoleArn", ingestRole.roleArn);
     out("EvaluatorRoleArn", evaluatorRole.roleArn);
     out("ContextIngestionRoleArn", contextIngestionRole.roleArn);
+    const smokeUser = env === "staging" ? new secrets.Secret(this, "StagingSmokeUser", {
+      description: "Dedicated OneCity SG staging smoke-test login",
+      generateSecretString: {
+        secretStringTemplate: JSON.stringify({ username: "onecity-staging-smoke" }),
+        generateStringKey: "password",
+        passwordLength: 32,
+        requireEachIncludedType: true,
+      },
+    }) : undefined;
+    if (smokeUser) out("StagingSmokeSecretArn", smokeUser.secretArn);
+    if (smokeUser && props.deployRoleArn) {
+      const smokeRole = new iam.Role(this, "StagingSmokeRole", {
+        assumedBy: new iam.ArnPrincipal(props.deployRoleArn),
+        description: "Prepare and verify the OneCity SG staging deployment",
+      });
+      smokeUser.grantRead(smokeRole);
+      dataBucket.grantRead(smokeRole, "releases/*");
+      smokeRole.addToPrincipalPolicy(new iam.PolicyStatement({
+        actions: ["cognito-idp:AdminGetUser", "cognito-idp:AdminCreateUser", "cognito-idp:AdminSetUserPassword"],
+        resources: [userPool.userPoolArn],
+      }));
+      smokeRole.addToPrincipalPolicy(new iam.PolicyStatement({
+        actions: ["context:GetAgentContext", "context:SearchAgentContext", "context:TraverseAgentContext"],
+        resources: [this.formatArn({ service: "context", resource: "agent-context", resourceName: "*", arnFormat: cdk.ArnFormat.SLASH_RESOURCE_NAME })],
+      }));
+      smokeRole.addToPrincipalPolicy(new iam.PolicyStatement({
+        actions: ["context:GetConnection"],
+        resources: [this.formatArn({ service: "context", resource: "connection", resourceName: "*", arnFormat: cdk.ArnFormat.SLASH_RESOURCE_NAME })],
+      }));
+      smokeRole.addToPrincipalPolicy(new iam.PolicyStatement({
+        actions: ["sts:AssumeRole"],
+        resources: [ingestRole.roleArn],
+      }));
+      out("StagingSmokeRoleArn", smokeRole.roleArn);
+    }
     out("CommitSha", props.commitSha);
   }
 }

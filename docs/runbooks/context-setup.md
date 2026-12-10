@@ -23,7 +23,7 @@ The script performs these steps:
    while measuring. Do not curate after the evaluation freeze.
 5. Smoke: `SearchAgentContext` (AUTO) and `TraverseAgentContext` (BOTH, depth 1). The real node IDs, node types
    and observed edges are written to `manifest.context.smoke`.
-6. Set the GitHub repository variable `ONECITY_CONTEXT_ID` so the post-deploy live test T06 runs.
+6. The staging workflow reads `context.context_id` from the release manifest for the live T06 test.
 
 The MCP endpoint (`https://context-mcp.us-east-1.api.aws/mcp`) is not used. The worker calls the same two operations
 through boto3 and never calls AgenticRetrieve, AgenticRetrieveStream or ExecuteSql (IAM explicit deny plus SDK guard).
