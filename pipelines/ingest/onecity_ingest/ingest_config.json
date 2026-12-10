@@ -1,0 +1,12 @@
+{
+  "ura_dataset_id": "d_4765db0e87b9c86336792efe8a1f7a66",
+  "mrt_exits_dataset_id": "d_b39d3a0871985372d7e1637193335da5",
+  "station_codes_url": "https://datamall.lta.gov.sg/content/dam/datamall/datasets/Geospatial/Train%20Station%20Codes%20and%20Chinese%20Names.zip",
+  "calendar_version": "unverified-until-holiday-source-reviewed",
+  "public_holidays": {
+    "verified": false,
+    "source": "Owner action: add the official MOM public holiday dates for the frozen months and set verified=true after review.",
+    "dates": []
+  },
+  "lta_key_parameter": "/one-city-sg/lta-key"
+}

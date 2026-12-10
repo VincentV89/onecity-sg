@@ -1,0 +1,12 @@
+.git
+.aidlc
+.claude
+**/node_modules
+apps
+infra
+docs
+tests
+**/__pycache__
+eval/golden-questions.json
+eval/reference-recipes.md
+eval/rubric.json

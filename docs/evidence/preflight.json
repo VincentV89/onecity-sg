@@ -1,0 +1,260 @@
+{
+ "generated": "2026-12-09T08:41:25Z",
+ "results": [
+  {
+   "id": "PF01",
+   "title": "AWS identity (sts get-caller-identity) and account",
+   "status": "PASS",
+   "evidence": {
+    "account": "879594333699",
+    "arn": "arn:aws:sts::879594333699:assumed-role/CollaborativeBedrock-Platform/collaborative-a2069bc7-aad0-4b71-a913-8559294bcc2c"
+   },
+   "blocks": "",
+   "seconds": 0.08
+  },
+  {
+   "id": "PF02",
+   "title": "Region",
+   "status": "PASS",
+   "evidence": {
+    "configured": "us-east-1",
+    "required": "us-east-1"
+   },
+   "blocks": "",
+   "seconds": 0.0
+  },
+  {
+   "id": "PF03",
+   "title": "SDK versions and API surface (Context search/traverse, Athena EffectiveEngineVersion)",
+   "status": "PASS",
+   "evidence": {
+    "boto3": "1.44.21",
+    "botocore": "1.44.21",
+    "python": "3.12.16",
+    "context_ops_present": [
+     "AgenticRetrieve",
+     "CreateAgentContext",
+     "ExecuteSql",
+     "SearchAgentContext",
+     "StartTask",
+     "TraverseAgentContext"
+    ],
+    "athena_GetQueryExecution_EngineVersion_field": true
+   },
+   "blocks": "",
+   "seconds": 0.07
+  },
+  {
+   "id": "PF04",
+   "title": "Bedrock model us.anthropic.claude-opus-5-5 invocable",
+   "status": "PASS",
+   "evidence": {
+    "model_id": "us.anthropic.claude-opus-5-5",
+    "stop_reason": "end_turn",
+    "usage": {
+     "inputTokens": 13,
+     "outputTokens": 4,
+     "totalTokens": 17,
+     "cacheReadInputTokens": 0,
+     "cacheWriteInputTokens": 0
+    },
+    "setting_probes": {
+     "temperature_0": "ValidationException: The model returned the following errors: `temperature` is deprecated for this model.",
+     "toolChoice_any": "ValidationException: The model returned the following errors: tool_choice: type \"tool\" and \"any\" are not supported for this model."
+    },
+    "note": "on-demand anthropic.claude-opus-5-5 is not invocable; US inference profile required"
+   },
+   "blocks": "",
+   "seconds": 1.49
+  },
+  {
+   "id": "PF05",
+   "title": "LTA AccountKey readable from SSM /one-city-sg/lta-key",
+   "status": "BLOCKED",
+   "evidence": "AccessDeniedException: User: arn:aws:sts::879594333699:assumed-role/CollaborativeBedrock-Platform/collaborative-a2069bc7-aad0-4b71-a913-8559294bcc2c is not authorized to perform: ssm:GetParameter on resource: arn:aws:ssm:us-east-1:879594333699:parameter/one-city-sg/lta-key because no identity-based policy allows the ssm:GetParameter action",
+   "blocks": "ingest, T05",
+   "seconds": 0.05
+  },
+  {
+   "id": "PF06",
+   "title": "LTA PV feeds: complete common months available",
+   "status": "BLOCKED",
+   "evidence": "requires PF05 (LTA key)",
+   "blocks": "T05"
+  },
+  {
+   "id": "PF07",
+   "title": "Athena engine versions (list-engine-versions) incl. DuckDB preview",
+   "status": "BLOCKED",
+   "evidence": "AccessDeniedException: User: arn:aws:sts::879594333699:assumed-role/CollaborativeBedrock-Platform/collaborative-a2069bc7-aad0-4b71-a913-8559294bcc2c is not authorized to perform: athena:ListEngineVersions because no identity-based policy allows the athena:ListEngineVersions action",
+   "blocks": "T07, T12",
+   "seconds": 0.04
+  },
+  {
+   "id": "PF08-onecity-v3-staging",
+   "title": "Athena workgroup onecity-v3-staging exists with expected engine",
+   "status": "BLOCKED",
+   "evidence": "AccessDeniedException: You are not authorized to perform: athena:GetWorkGroup on the resource. After your AWS administrator or you have updated your permissions, please try again.",
+   "blocks": "T07, T12",
+   "seconds": 0.03
+  },
+  {
+   "id": "PF08-onecity-duckdb-staging",
+   "title": "Athena workgroup onecity-duckdb-staging exists with expected engine",
+   "status": "BLOCKED",
+   "evidence": "AccessDeniedException: You are not authorized to perform: athena:GetWorkGroup on the resource. After your AWS administrator or you have updated your permissions, please try again.",
+   "blocks": "T07, T12",
+   "seconds": 0.03
+  },
+  {
+   "id": "PF09",
+   "title": "Glue catalog access",
+   "status": "BLOCKED",
+   "evidence": "AccessDeniedException: User: arn:aws:sts::879594333699:assumed-role/CollaborativeBedrock-Platform/collaborative-a2069bc7-aad0-4b71-a913-8559294bcc2c is not authorized to perform: glue:GetDatabases on resource: arn:aws:glue:us-east-1:879594333699:catalog because no identity-based policy allows the glue:GetDatabases action",
+   "blocks": "T05, T07",
+   "seconds": 0.16
+  },
+  {
+   "id": "PF10",
+   "title": "S3 access",
+   "status": "BLOCKED",
+   "evidence": "AccessDenied: User: arn:aws:sts::879594333699:assumed-role/CollaborativeBedrock-Platform/collaborative-a2069bc7-aad0-4b71-a913-8559294bcc2c is not authorized to perform: s3:ListAllMyBuckets because no identity-based policy allows the s3:ListAllMyBuckets action",
+   "blocks": "T05, T17",
+   "seconds": 0.07
+  },
+  {
+   "id": "PF11",
+   "title": "AWS Context access (list-agent-contexts)",
+   "status": "BLOCKED",
+   "evidence": "AccessDeniedException: User: arn:aws:sts::879594333699:assumed-role/CollaborativeBedrock-Platform/collaborative-a2069bc7-aad0-4b71-a913-8559294bcc2c is not authorized to perform: context:ListAgentContexts because no identity-based policy allows the context:ListAgentContexts action",
+   "blocks": "T06",
+   "seconds": 0.06
+  },
+  {
+   "id": "PF12",
+   "title": "CloudFormation access (CDK deploy prerequisite)",
+   "status": "BLOCKED",
+   "evidence": "AccessDenied: User: arn:aws:sts::879594333699:assumed-role/CollaborativeBedrock-Platform/collaborative-a2069bc7-aad0-4b71-a913-8559294bcc2c is not authorized to perform: cloudformation:ListStacks on resource: arn:aws:cloudformation:us-east-1:879594333699:stack/*/* because no identity-based policy allows the cloudformation:ListStacks action",
+   "blocks": "T17",
+   "seconds": 0.04
+  },
+  {
+   "id": "PF13",
+   "title": "Deploy role trust policy (read-only)",
+   "status": "BLOCKED",
+   "evidence": "AccessDenied: User: arn:aws:sts::879594333699:assumed-role/CollaborativeBedrock-Platform/collaborative-a2069bc7-aad0-4b71-a913-8559294bcc2c is not authorized to perform: iam:GetRole on resource: role strikezone-github-deploy because no identity-based policy allows the iam:GetRole action.",
+   "blocks": "post-merge deploy, T17",
+   "seconds": 0.05
+  },
+  {
+   "id": "PF14",
+   "title": "Cost Explorer read (cost guard actuals)",
+   "status": "BLOCKED",
+   "evidence": "AccessDeniedException: User: arn:aws:sts::879594333699:assumed-role/CollaborativeBedrock-Platform/collaborative-a2069bc7-aad0-4b71-a913-8559294bcc2c is not authorized to perform: ce:GetCostAndUsage on resource: arn:aws:ce:us-east-1:879594333699:/GetCostAndUsage because no identity-based policy allows the ce:GetCostAndUsage action",
+   "blocks": "cost report actuals",
+   "seconds": 0.06
+  },
+  {
+   "id": "PF15",
+   "title": "URA MP2019 planning areas (data.gov.sg) download, CRS and DOWNTOWN CORE label",
+   "status": "PASS",
+   "evidence": {
+    "sha256": "f23856251b467089f788d0fff72ef5a38e753f21aa69b4352401d7ed50d380cc",
+    "bytes": 2092229,
+    "planning_areas": 55,
+    "cbd_label_verified": "DOWNTOWN CORE",
+    "cbd_area_id": "DT",
+    "crs_check": "all polygons inside WGS84 Singapore bbox",
+    "url": "https://s3.ap-southeast-1.amazonaws.com/blobs.data.gov.sg/d_4765db0e87b9c86336792efe8a1f7a66.geojson"
+   },
+   "blocks": "",
+   "seconds": 2.33
+  },
+  {
+   "id": "PF16",
+   "title": "Train station codes + MRT exits -> planning area mapping profile",
+   "status": "PASS",
+   "evidence": {
+    "station_codes": 213,
+    "exit_points": 613,
+    "mapping_status_counts": {
+     "mapped": 184,
+     "ambiguous": 29
+    },
+    "needs_review": [
+     "BP6 Bukit Panjang",
+     "CC11 Tai Seng",
+     "CC12 Bartley",
+     "CC20 Farrer Road",
+     "CC21 Holland Village",
+     "CE2 Marina Bay",
+     "DT1 Bukit Panjang",
+     "DT10 Stevens",
+     "DT12 Little India",
+     "DT18 Telok Ayer",
+     "DT20 Fort Canning",
+     "DT21 Bencoolen",
+     "DT3 Hillview",
+     "EW16 Outram Park",
+     "EW30 Gul Circle",
+     "NE3 Outram Park",
+     "NE7 Little India",
+     "NE8 Farrer Park",
+     "NS22 Orchard",
+     "NS27 Marina Bay",
+     "TE11 Stevens",
+     "TE13 Orchard Boulevard",
+     "TE14 Orchard",
+     "TE15 Great World",
+     "TE17 Outram Park",
+     "TE18 Maxwell",
+     "TE20 Marina Bay",
+     "TE24 Katong Park",
+     "TE27 Marine Terrace"
+    ],
+    "note": "ambiguous = exits span >1 planning area; left unknown until reviewed (pipelines/ingest/onecity_ingest/mappings/station_area_reviews.csv)"
+   },
+   "blocks": "geo cases Q01/Q27/Q28 coverage gate",
+   "seconds": 0.85
+  },
+  {
+   "id": "PF17",
+   "title": "Public data licence documents retrievable",
+   "status": "PASS",
+   "evidence": {
+    "documents": {
+     "data.gov.sg Open Data Licence": {
+      "url": "https://data.gov.sg/open-data-licence",
+      "http": 200
+     },
+     "LTA DataMall API terms of service": {
+      "url": "https://datamall.lta.gov.sg/content/datamall/en/api-terms-of-service.html",
+      "http": 200
+     },
+     "LTA DataMall Singapore Open Data Licence": {
+      "url": "https://datamall.lta.gov.sg/content/datamall/en/SingaporeOpenDataLicence.html",
+      "http": 200
+     }
+    },
+    "owner_action": "legal review of terms before public demo; attribution shown in UI and docs corpus"
+   },
+   "blocks": "",
+   "seconds": 0.88
+  },
+  {
+   "id": "PF18",
+   "title": "Factory host toolchain (informational)",
+   "status": "PASS",
+   "evidence": {
+    "docker": false,
+    "cdk": false,
+    "gh": false,
+    "node": true,
+    "npm": true,
+    "uv": true,
+    "note": "docker/cdk absent on factory host: images build and cdk synth/deploy run in GitHub Actions"
+   },
+   "blocks": ""
+  }
+ ]
+}

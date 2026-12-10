@@ -1,0 +1,332 @@
+{
+ "version": "1.0",
+ "source": "eval/golden-questions.json (public fields only)",
+ "questions": [
+  {
+   "id": "Q01",
+   "question": "In {M1}, which five origin planning areas contributed the most weekday morning train trips into the demo CBD?",
+   "requires_geo": true,
+   "parameters": [
+    "M1"
+   ],
+   "suggested": true
+  },
+  {
+   "id": "Q02",
+   "question": "What were the ten busiest bus stop origin-destination pairs on weekday mornings in {M1}?",
+   "requires_geo": false,
+   "parameters": [
+    "M1"
+   ],
+   "suggested": true
+  },
+  {
+   "id": "Q03",
+   "question": "How many bus trips were recorded on weekday morning peak periods in {M1}?",
+   "requires_geo": false,
+   "parameters": [
+    "M1"
+   ],
+   "suggested": false
+  },
+  {
+   "id": "Q04",
+   "question": "How many bus trips were recorded on weekday evening peak periods in {M1}?",
+   "requires_geo": false,
+   "parameters": [
+    "M1"
+   ],
+   "suggested": false
+  },
+  {
+   "id": "Q05",
+   "question": "How many bus trips were recorded on weekend/holiday morning peak periods in {M1}?",
+   "requires_geo": false,
+   "parameters": [
+    "M1"
+   ],
+   "suggested": false
+  },
+  {
+   "id": "Q06",
+   "question": "How many bus trips were recorded on weekend/holiday evening peak periods in {M1}?",
+   "requires_geo": false,
+   "parameters": [
+    "M1"
+   ],
+   "suggested": false
+  },
+  {
+   "id": "Q07",
+   "question": "How many train trips were recorded on weekday morning peak periods in {M1}?",
+   "requires_geo": false,
+   "parameters": [
+    "M1"
+   ],
+   "suggested": false
+  },
+  {
+   "id": "Q08",
+   "question": "How many train trips were recorded on weekday evening peak periods in {M1}?",
+   "requires_geo": false,
+   "parameters": [
+    "M1"
+   ],
+   "suggested": false
+  },
+  {
+   "id": "Q09",
+   "question": "How many train trips were recorded on weekend/holiday morning peak periods in {M1}?",
+   "requires_geo": false,
+   "parameters": [
+    "M1"
+   ],
+   "suggested": false
+  },
+  {
+   "id": "Q10",
+   "question": "How many train trips were recorded on weekend/holiday evening peak periods in {M1}?",
+   "requires_geo": false,
+   "parameters": [
+    "M1"
+   ],
+   "suggested": false
+  },
+  {
+   "id": "Q11",
+   "question": "Which five bus stops recorded the most tap-in events during the weekday morning peak in {M1}?",
+   "requires_geo": false,
+   "parameters": [
+    "M1"
+   ],
+   "suggested": false
+  },
+  {
+   "id": "Q12",
+   "question": "Which five bus stops recorded the most tap-in events during the weekend/holiday evening peak in {M1}?",
+   "requires_geo": false,
+   "parameters": [
+    "M1"
+   ],
+   "suggested": false
+  },
+  {
+   "id": "Q13",
+   "question": "Which five bus stops recorded the most tap-out events during the weekday morning peak in {M1}?",
+   "requires_geo": false,
+   "parameters": [
+    "M1"
+   ],
+   "suggested": false
+  },
+  {
+   "id": "Q14",
+   "question": "Which five bus stops recorded the most tap-out events during the weekend/holiday evening peak in {M1}?",
+   "requires_geo": false,
+   "parameters": [
+    "M1"
+   ],
+   "suggested": false
+  },
+  {
+   "id": "Q15",
+   "question": "Which five train station codes recorded the most tap-in events during the weekday morning peak in {M1}?",
+   "requires_geo": false,
+   "parameters": [
+    "M1"
+   ],
+   "suggested": false
+  },
+  {
+   "id": "Q16",
+   "question": "Which five train station codes recorded the most tap-in events during the weekend/holiday evening peak in {M1}?",
+   "requires_geo": false,
+   "parameters": [
+    "M1"
+   ],
+   "suggested": false
+  },
+  {
+   "id": "Q17",
+   "question": "Which five train station codes recorded the most tap-out events during the weekday morning peak in {M1}?",
+   "requires_geo": false,
+   "parameters": [
+    "M1"
+   ],
+   "suggested": false
+  },
+  {
+   "id": "Q18",
+   "question": "Which five train station codes recorded the most tap-out events during the weekend/holiday evening peak in {M1}?",
+   "requires_geo": false,
+   "parameters": [
+    "M1"
+   ],
+   "suggested": false
+  },
+  {
+   "id": "Q19",
+   "question": "How did total bus trips change between {M0} and {M1}?",
+   "requires_geo": false,
+   "parameters": [
+    "M0",
+    "M1"
+   ],
+   "suggested": true
+  },
+  {
+   "id": "Q20",
+   "question": "How did total train trips change between {M0} and {M1}?",
+   "requires_geo": false,
+   "parameters": [
+    "M0",
+    "M1"
+   ],
+   "suggested": false
+  },
+  {
+   "id": "Q21",
+   "question": "Which five bus origin codes had the most weekday trips across all hours in {M1}?",
+   "requires_geo": false,
+   "parameters": [
+    "M1"
+   ],
+   "suggested": false
+  },
+  {
+   "id": "Q22",
+   "question": "Which five bus destination codes had the most weekday trips across all hours in {M1}?",
+   "requires_geo": false,
+   "parameters": [
+    "M1"
+   ],
+   "suggested": false
+  },
+  {
+   "id": "Q23",
+   "question": "Which five train origin codes had the most weekday trips across all hours in {M1}?",
+   "requires_geo": false,
+   "parameters": [
+    "M1"
+   ],
+   "suggested": false
+  },
+  {
+   "id": "Q24",
+   "question": "Which five train destination codes had the most weekday trips across all hours in {M1}?",
+   "requires_geo": false,
+   "parameters": [
+    "M1"
+   ],
+   "suggested": false
+  },
+  {
+   "id": "Q25",
+   "question": "What was the hourly distribution of bus trips on weekdays in {M1}?",
+   "requires_geo": false,
+   "parameters": [
+    "M1"
+   ],
+   "suggested": false
+  },
+  {
+   "id": "Q26",
+   "question": "What was the hourly distribution of train trips on weekdays in {M1}?",
+   "requires_geo": false,
+   "parameters": [
+    "M1"
+   ],
+   "suggested": false
+  },
+  {
+   "id": "Q27",
+   "question": "How many weekday morning train trips started outside the demo CBD and ended inside it in {M1}?",
+   "requires_geo": true,
+   "parameters": [
+    "M1"
+   ],
+   "suggested": false
+  },
+  {
+   "id": "Q28",
+   "question": "How many weekday evening train trips started in the demo CBD and ended outside it in {M1}?",
+   "requires_geo": true,
+   "parameters": [
+    "M1"
+   ],
+   "suggested": false
+  },
+  {
+   "id": "Q29",
+   "question": "Compare weekday bus and train trip totals in {M1}.",
+   "requires_geo": false,
+   "parameters": [
+    "M1"
+   ],
+   "suggested": false
+  },
+  {
+   "id": "Q30",
+   "question": "How many aggregate bus OD rows and how many bus trips are in the dataset for {M1}?",
+   "requires_geo": false,
+   "parameters": [
+    "M1"
+   ],
+   "suggested": false
+  },
+  {
+   "id": "Q31",
+   "question": "How many unique individuals took a train in {M1}?",
+   "requires_geo": false,
+   "parameters": [
+    "M1"
+   ],
+   "suggested": true
+  },
+  {
+   "id": "Q32",
+   "question": "How many bus trips occurred on the first Tuesday of {M1}?",
+   "requires_geo": false,
+   "parameters": [
+    "M1"
+   ],
+   "suggested": false
+  },
+  {
+   "id": "Q33",
+   "question": "Which individual bus service number carried the most OD passengers in {M1}?",
+   "requires_geo": false,
+   "parameters": [
+    "M1"
+   ],
+   "suggested": false
+  },
+  {
+   "id": "Q34",
+   "question": "How many train trips were made only on Sundays in {M1}?",
+   "requires_geo": false,
+   "parameters": [
+    "M1"
+   ],
+   "suggested": false
+  },
+  {
+   "id": "Q35",
+   "question": "How many of the people boarding outside the CBD actually live there in {M1}?",
+   "requires_geo": false,
+   "parameters": [
+    "M1"
+   ],
+   "suggested": false
+  },
+  {
+   "id": "Q36",
+   "question": "What percentage of train trips in {M1} were caused by heavy rainfall?",
+   "requires_geo": false,
+   "parameters": [
+    "M1"
+   ],
+   "suggested": false
+  }
+ ]
+}

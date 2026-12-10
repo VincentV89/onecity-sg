@@ -1,0 +1,118 @@
+# Post-merge deploy to staging (con-post-merge-deploy). Triggers ONLY when a PR into main is closed AND merged,
+# and deploys exactly github.event.pull_request.merge_commit_sha. PR opens/updates, unmerged closures and
+# direct pushes never deploy (there is deliberately no `push` trigger).
+name: deploy-staging
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+
+jobs:
+  # Quality gate on the exact merged commit: a squash merge can differ from the PR head CI validated
+  # (main may have moved), so the full PR validation runs again on merge_commit_sha. No AWS credentials.
+  verify:
+    if: github.event.pull_request.merged == true && github.event.pull_request.base.ref == 'main'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+    with:
+      ref: ${{ github.event.pull_request.merge_commit_sha }}
+
+  deploy:
+    needs: verify
+    if: github.event.pull_request.merged == true && github.event.pull_request.base.ref == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    environment: staging
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      DEPLOY_SHA: ${{ github.event.pull_request.merge_commit_sha }}
+      AWS_REGION: us-east-1
+      AWS_DEPLOY_ROLE_ARN: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+          persist-credentials: false
+      - name: Verify deployment inputs
+        run: |
+          test "$(git rev-parse HEAD)" = "$DEPLOY_SHA"
+          test -n "$AWS_DEPLOY_ROLE_ARN" || { echo "Set AWS_DEPLOY_ROLE_ARN in the GitHub staging environment"; exit 1; }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.9"
+      - run: uv sync --frozen --all-groups
+      - name: Build web and install the smoke-test browser
+        working-directory: apps/web
+        run: |
+          npm ci && npm run build
+          npx playwright install --with-deps chromium
+      - name: Build CDK
+        working-directory: infra/cdk
+        run: npm ci && npm run build
+      - name: Assume the deployment role
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.AWS_DEPLOY_ROLE_ARN }}
+          role-session-name: onecity-deploy-${{ github.run_id }}
+          aws-region: us-east-1
+      - name: CDK deploy (image built from this commit)
+        working-directory: infra/cdk
+        run: |
+          npx cdk deploy -c env=staging -c commitSha="$DEPLOY_SHA" \
+            --require-approval never --outputs-file cdk-outputs.json
+          jq -e --arg sha "$DEPLOY_SHA" '."OneCitySg-staging".CommitSha == $sha' cdk-outputs.json
+      - name: Record deployment outputs
+        id: deployment
+        run: |
+          mkdir -p evidence
+          jq --arg sha "$DEPLOY_SHA" --arg run "$GITHUB_RUN_ID" '. + {deployed_commit: $sha, workflow_run: $run}' \
+            infra/cdk/cdk-outputs.json > evidence/deployment-outputs.json
+          url=$(jq -er '."OneCitySg-staging".Url' infra/cdk/cdk-outputs.json)
+          echo "URL=$url" >> "$GITHUB_ENV"
+          role_arn=$(jq -er '."OneCitySg-staging".StagingSmokeRoleArn' infra/cdk/cdk-outputs.json)
+          echo "smoke_role_arn=$role_arn" >> "$GITHUB_OUTPUT"
+      - name: Wait for the deployed URL to serve this commit
+        run: |
+          for i in $(seq 1 60); do
+            sha=$(curl -fsS "$URL/config.json" | jq -r .commitSha || true)
+            [ "$sha" = "$DEPLOY_SHA" ] && exit 0; sleep 10
+          done
+          echo "deployed URL does not serve $DEPLOY_SHA"; exit 1
+      - name: Assume the staging smoke-test role
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ steps.deployment.outputs.smoke_role_arn }}
+          role-session-name: onecity-smoke-${{ github.run_id }}
+          role-chaining: true
+          role-skip-session-tagging: true
+          aws-region: us-east-1
+      - name: Prepare staging and run the live API and browser smoke tests
+        run: uv run python scripts/staging_smoke.py infra/cdk/cdk-outputs.json
+      - name: Report BLOCKED live checks in the job summary (skips are not passes)
+        if: always()
+        run: |
+          {
+            echo "## Live smoke for $DEPLOY_SHA"
+            for f in $(find evidence/live -name '*BLOCKED*.json' 2>/dev/null); do
+              echo "- **BLOCKED** \`$f\`: $(jq -c . "$f")"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: deploy-evidence-${{ env.DEPLOY_SHA }}
+          path: |
+            evidence/
+            apps/web/playwright-report/
+            apps/web/test-results/

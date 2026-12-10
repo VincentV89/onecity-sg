@@ -1,0 +1,12 @@
+{
+  "app": "node dist/bin/onecity.js",
+  "context": {
+    "env": "staging",
+    "account": "879594333699",
+    "region": "us-east-1",
+    "modelId": "us.anthropic.claude-opus-5-5",
+    "budgetUsd": 1000,
+    "@aws-cdk/aws-iam:minimizePolicies": true,
+    "@aws-cdk/core:target-partitions": ["aws"]
+  }
+}

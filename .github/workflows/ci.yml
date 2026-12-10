@@ -1,0 +1,140 @@
+# PR validation only. No deploy job and no AWS credentials here (con-ci-pr-validation).
+# deploy.yml also calls this workflow (workflow_call) to re-validate the exact merged commit before deploying;
+# that call passes `ref` and still gets no AWS credentials (contents: read only).
+name: ci
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: [main]
+  workflow_call:
+    inputs:
+      ref:
+        description: Exact commit to validate (the merge commit SHA when called from deploy.yml)
+        type: string
+        required: true
+permissions:
+  contents: read
+concurrency:
+  # Separate groups so the post-merge re-validation never cancels (or is cancelled by) the PR's own run.
+  group: ci-${{ github.event.pull_request.number }}-${{ inputs.ref && 'post-merge' || 'pr' }}
+  cancel-in-progress: ${{ !inputs.ref }}
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.9"
+      - run: uv sync --frozen --all-groups
+      - name: Spec pack structural check (regression baseline)
+        run: uv run python tests/validate_spec.py
+      - name: Lint and format
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+      - name: Generated contracts are current
+        run: |
+          uv run python scripts/gen_ts_contracts.py --check
+          PYTHONPATH=eval uv run python -m onecity_eval.public_questions --check
+      - name: Unit, contract, adapter, safety, failure-injection and integration tests (MOCK_ adapters)
+        run: uv run pytest --cov --cov-report=xml --cov-report=term --junitxml=test-results/pytest.xml
+      - name: Dependency scan (Python)
+        run: uv export --frozen --no-dev --no-hashes --no-emit-project --format requirements-txt > /tmp/req.txt && uv run pip-audit -r /tmp/req.txt --strict
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: python-test-results
+          path: |
+            test-results/
+            coverage.xml
+
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.9"
+      - run: uv sync --frozen --all-groups
+      - working-directory: apps/web
+        run: |
+          npm ci
+          npm run lint
+          npm run typecheck
+          npm run build
+          npm audit --omit=dev --audit-level=high
+      - name: Playwright (real Chromium, MOCK API in fixture mode)
+        working-directory: apps/web
+        run: |
+          npx playwright install --with-deps chromium
+          npx playwright test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report
+          path: |
+            apps/web/playwright-report/
+            apps/web/test-results/
+
+  cdk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: |
+            infra/cdk/package-lock.json
+            apps/web/package-lock.json
+      - name: Build web assets for synth
+        working-directory: apps/web
+        run: npm ci && npm run build
+      - working-directory: infra/cdk
+        run: |
+          npm ci
+          npm test
+          npx cdk synth -q -c env=staging -c deployRoleArn=arn:aws:iam::879594333699:role/ci-synth-only -c commitSha=${{ inputs.ref || github.sha }}
+          npm audit --omit=dev --audit-level=high
+
+  secret-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # Single required status check for branch protection on main: fails unless every gate above succeeded.
+  ci-required:
+    if: always()
+    needs: [python, web, cdk, secret-scan]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: All quality gates passed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "gate results: $RESULTS"
+          for r in $RESULTS; do [ "$r" = "success" ] || { echo "a required gate did not succeed: $r"; exit 1; }; done

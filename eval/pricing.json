@@ -1,0 +1,19 @@
+{
+  "verified": false,
+  "note": "Projection inputs only. Owner must confirm current us-east-1 public rates before final cost reporting; actual spend is taken from Cost Explorer. DuckDB pricing basis is not assumed (no bytes x v3 price).",
+  "bedrock": {
+    "model": "us.anthropic.claude-opus-5-5 (US cross-region inference profile)",
+    "input_usd_per_mtok": 15.0,
+    "output_usd_per_mtok": 75.0,
+    "source": "conservative placeholder above published Opus-class list prices; replace with the Bedrock pricing page value",
+    "verified": false
+  },
+  "athena_v3": {"usd_per_tb": 5.0, "min_bytes_per_query": 10485760, "source": "https://aws.amazon.com/athena/pricing/", "verified": false},
+  "athena_duckdb": {"usd_per_tb": null, "source": "unverified; reported as null", "verified": false},
+  "assumptions": {
+    "input_tokens_per_run": 40000,
+    "output_tokens_per_run": 2500,
+    "queries_per_run": 2,
+    "bytes_scanned_per_query": 2000000000
+  }
+}

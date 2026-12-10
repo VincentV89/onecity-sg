@@ -1,0 +1,9 @@
+# Reviewed findings from the initial implementation commit only.
+# The modes constant names a browser localStorage entry.
+172f0d0be4fe7e90e9ba7dc414578242504db303:apps/web/src/lib/modes.ts:generic-api-key:16
+# The redaction test used a dummy account header and isolated access key IDs.
+# The fake signed URL has a truncated signature and carries no session token.
+172f0d0be4fe7e90e9ba7dc414578242504db303:tests/unit/test_redaction.py:generic-api-key:23
+172f0d0be4fe7e90e9ba7dc414578242504db303:tests/unit/test_redaction.py:aws-access-token:11
+172f0d0be4fe7e90e9ba7dc414578242504db303:tests/unit/test_redaction.py:aws-access-token:24
+172f0d0be4fe7e90e9ba7dc414578242504db303:tests/unit/test_redaction.py:aws-access-token:28
