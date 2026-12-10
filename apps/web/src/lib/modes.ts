@@ -13,12 +13,12 @@ export function modeFor(context: boolean, duckdb: boolean): ModeId {
 }
 
 export const DEFAULT_FLAGS = { context: true, duckdb: true };
-const KEY = "onecity.flags.v1";
+const FLAGS_STORAGE_NAME = "onecity.flags.v1";
 
 export function loadFlags(): { context: boolean; duckdb: boolean } {
   if (typeof window === "undefined") return DEFAULT_FLAGS;
   try {
-    const raw = window.localStorage.getItem(KEY);
+    const raw = window.localStorage.getItem(FLAGS_STORAGE_NAME);
     if (!raw) return DEFAULT_FLAGS;
     const v = JSON.parse(raw);
     if (typeof v.context === "boolean" && typeof v.duckdb === "boolean") return { context: v.context, duckdb: v.duckdb };
@@ -30,7 +30,7 @@ export function loadFlags(): { context: boolean; duckdb: boolean } {
 
 export function saveFlags(flags: { context: boolean; duckdb: boolean }): void {
   // Browser-only persistence; never a global backend default (specs/02 state rules).
-  window.localStorage.setItem(KEY, JSON.stringify(flags));
+  window.localStorage.setItem(FLAGS_STORAGE_NAME, JSON.stringify(flags));
 }
 
 // External-store binding so the persisted selection hydrates without a server/client mismatch.
